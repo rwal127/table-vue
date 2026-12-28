@@ -1,0 +1,62 @@
+/*
+ * vue-tables heatmap tokens and locked-column utilities.
+ *
+ * Consume this file from a Tailwind CSS v4 stylesheet so the @utility rules
+ * below are evaluated by the consumer's Tailwind build. Faint tints of the
+ * surface (25% light, 28% dark) keep text contrast high in both themes.
+ */
+:root {
+    --vt-heat-1: color-mix(in oklab, var(--color-red-500) 25%, #fff);
+    --vt-heat-2: color-mix(in oklab, var(--color-orange-500) 25%, #fff);
+    --vt-heat-3: color-mix(in oklab, var(--color-yellow-400) 25%, #fff);
+    --vt-heat-4: color-mix(in oklab, var(--color-green-500) 25%, #fff);
+    --vt-heat-neutral: color-mix(in oklab, var(--color-neutral-500) 12%, #fff);
+    --vt-heat-text: var(--color-neutral-900);
+
+    /* Drop-in compatibility aliases for consumers using --heat-* directly. */
+    --heat-1: var(--vt-heat-1);
+    --heat-2: var(--vt-heat-2);
+    --heat-3: var(--vt-heat-3);
+    --heat-4: var(--vt-heat-4);
+    --heat-neutral: var(--vt-heat-neutral);
+    --heat-text: var(--vt-heat-text);
+}
+
+.dark {
+    --vt-heat-1: color-mix(in oklab, var(--color-red-400) 28%, var(--color-neutral-900));
+    --vt-heat-2: color-mix(in oklab, var(--color-orange-400) 28%, var(--color-neutral-900));
+    --vt-heat-3: color-mix(in oklab, var(--color-yellow-400) 28%, var(--color-neutral-900));
+    --vt-heat-4: color-mix(in oklab, var(--color-green-400) 28%, var(--color-neutral-900));
+    --vt-heat-neutral: color-mix(in oklab, var(--color-neutral-400) 14%, var(--color-neutral-900));
+    --vt-heat-text: #fff;
+
+    --heat-1: var(--vt-heat-1);
+    --heat-2: var(--vt-heat-2);
+    --heat-3: var(--vt-heat-3);
+    --heat-4: var(--vt-heat-4);
+    --heat-neutral: var(--vt-heat-neutral);
+    --heat-text: var(--vt-heat-text);
+}
+
+/*
+ * A column that cannot be moved while another column is dragged (a pinned
+ * column): hatched, the way shadcn-table marks its fixed columns.
+ */
+@utility locked-stripes {
+    background-color: color-mix(in oklab, var(--ui-bg-elevated) 60%, var(--ui-bg));
+    background-image: repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ui-text-muted) 14%, transparent) 0 6px,
+        transparent 6px 12px
+    );
+}
+
+/* The same hatching laid over body cells: see-through, values stay readable. */
+@utility locked-stripes-soft {
+    background-color: color-mix(in oklab, var(--ui-bg-elevated) 60%, transparent);
+    background-image: repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ui-text-muted) 14%, transparent) 0 6px,
+        transparent 6px 12px
+    );
+}

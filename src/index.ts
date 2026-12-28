@@ -1,3 +1,3 @@
-// Top-level package barrel. Re-exports the core surface (the Nuxt UI adapter
-// is re-exported here once its components land).
+// Top-level package barrel: public core surface plus the Nuxt UI adapter.
 export * from './core'
+export * from './nuxt-ui'

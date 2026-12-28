@@ -26,3 +26,5 @@ export type {
 export { default as TableToolbar } from './components/TableToolbar.vue'
 export type { TablePaginationProps } from './components/TablePagination.vue'
 export { default as TablePagination } from './components/TablePagination.vue'
+export type { DataTableProps } from './components/DataTable.vue'
+export { default as DataTable } from './components/DataTable.vue'

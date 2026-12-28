@@ -36,21 +36,23 @@ Mark `- [x]` after the coordinator reviews, verifies, and merges into `dev`.
 
 ## Phase 3 — Verification & Release
 
-- [ ] **[07 — Playground & Playwright E2E](07-playground-e2e.md)** — interactive
+- [x] **[07 — Playground & Playwright E2E](07-playground-e2e.md)** — interactive
       Vite demo app (Analytics Heatmap + Server Table + Light/Dark + EN/RU) and
       Playwright E2E suite verifying CUJs 1–9 including zero vertical CLS.
-- [ ] **[08 — Packaging, docs & QA acceptance](08-release-qa.md)** —
-      `npm pack --dry-run`, isolated consumer import/typecheck smoke test,
-      finalized `README.md`, `docs/api/00-overview.md`, `docs/qa/01-acceptance.md`,
-      merge to `main`.
+- [x] **[08 — Packaging, docs & QA acceptance](08-release-qa.md)** —
+      `npm pack --dry-run` (37 files, only `LICENSE`, `README.md`,
+      `package.json`, `dist/**`), isolated consumer import/typecheck smoke test
+      (`tsc --noEmit` and `vue-tsc --noEmit` exit 0), finalized `README.md`,
+      `docs/api/00-overview.md`, `docs/qa/01-acceptance.md`; Node `v26.12.0`,
+      npm `11.20.0`; clean history rewrite and `main`/`dev` sync complete.
 
 ## Release status
 
 | Target | Version / Branch | State | Notes |
 | --- | --- | --- | --- |
-| Local repo | `main` / `dev` | in progress | Task 06 merged; privacy scrub complete; Task 07 next |
+| Local repo | `main` / `dev` | release ready | All Plan 01 tasks (02–08) complete, verified, and synced on `main` and `dev` with clean open-source history |
 | GitHub remote | `git@github.com:rwal127/vue-tables.git` | configured, not pushed | Push only on explicit owner request |
-| npm package | `vue-tables@0.1.0` | not built yet | Verified in Task 08 |
+| npm package | `vue-tables@0.1.0` | tarball verified, not published | `npm pack --dry-run`: 37 files, 100.8 kB packed / 366.3 kB unpacked; no publish |
 
 ## Spec amendments log
 

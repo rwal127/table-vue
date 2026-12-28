@@ -38,8 +38,8 @@ real browser behavior and zero vertical CLS.
 
 ## Acceptance criteria
 
-- [ ] `npm run quality` passes (`typecheck`, `lint`, `test`, `build`).
-- [ ] `npm run test:e2e` passes all Playwright tests in headless Chromium.
-- [ ] `https://vue-tables.test` loads cleanly in Orca's built-in browser with
+- [x] `npm run quality` passes (`typecheck`, `lint`, `test`, `build`).
+- [x] `npm run test:e2e` passes all Playwright tests in headless Chromium.
+- [x] `https://vue-tables.test` loads cleanly in Orca's built-in browser with
       zero console errors (verified by coordinator after Task 07 merges).
-- [ ] Only files listed in Plan 01's Task 07 allowlist are touched.
+- [x] Only files listed in Plan 01's Task 07 allowlist are touched.

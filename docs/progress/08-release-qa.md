@@ -30,9 +30,45 @@ forwarding `main` to `dev`.
 
 ## Acceptance criteria
 
-- [ ] `npm run quality` and `npm run test:e2e` pass.
-- [ ] `npm pack --dry-run` lists only `package.json`, `README.md`, `LICENSE`,
-      and `dist/**`.
-- [ ] Isolated consumer tarball smoke test passes `tsc --noEmit`.
-- [ ] `README.md`, `docs/api/00-overview.md`, `docs/qa/01-acceptance.md`, and
-      `docs/progress/01-roadmap.md` are complete and accurate.
+- [x] `npm run quality` and `npm run test:e2e` pass — Node `v26.12.0`, npm
+      `11.20.0`: `vue-tsc --noEmit`, `eslint .`, Vitest 21 files / 177 tests
+      passed, Vite 8.4.6 build succeeded; Playwright 10 passed (4.5 s, headless
+      Chromium). Full evidence in
+      [01-acceptance.md](../qa/01-acceptance.md#build-hygiene--packaging-gates).
+- [x] `npm pack --dry-run` lists only `package.json`, `README.md`, `LICENSE`,
+      and `dist/**` — 37 files (3 root files + 34 `dist/**`), zero
+      `playground/`, `docs/`, or `tests/`; 100.8 kB packed, 366.3 kB unpacked,
+      shasum `20406cb787fb5e3a66f8327af7566966bb3eb85f`.
+- [x] Isolated consumer tarball smoke test passes `tsc --noEmit` — temp project
+      outside git (`mktemp -d`) installed the packed tarball plus `vue`,
+      `@tanstack/vue-table`, `@vueuse/core`, `@nuxt/ui`, `typescript`, and
+      `vue-tsc`; imports covered runtime symbols and types from
+      `vue-tables`, `vue-tables/core`, and `vue-tables/nuxt-ui`;
+      `vue-tables/styles.css` resolved to `dist/styles.css` with tokens and
+      `@utility` rules present; `npx tsc --noEmit` and `npx vue-tsc --noEmit`
+      exited 0 (`skipLibCheck: false`); temp directory removed. No export defect
+      found, so `package.json` / `vite.config.ts` stayed untouched.
+- [x] `README.md`, `docs/api/00-overview.md`, `docs/qa/01-acceptance.md`, and
+      `docs/progress/01-roadmap.md` are complete and accurate — README covers
+      install, peer dependencies, styles, `/nuxt-ui` and `/core` quick starts,
+      i18n, props/slots, and local playground commands; API overview records
+      verified subpath exports, contracts, and CSS tokens without code blocks.
+
+## Verified results
+
+| Command | Result |
+| --- | --- |
+| `npm run quality` | Passed (typecheck, lint, 21 Vitest files / 177 tests, build) |
+| `npm run test:e2e` | 10 passed (4.5 s, headless Chromium) |
+| `npm pack --dry-run` | 37 files; only LICENSE, README.md, package.json, `dist/**` |
+| Consumer tarball smoke test | `tsc --noEmit` exit 0; `vue-tsc --noEmit` exit 0; styles resolved |
+| Privacy grep (tracked files) | Zero matches (exit 1) |
+| Node / npm | `v26.12.0` / `11.20.0` |
+
+## Follow-ups for coordinator
+
+- Rewrite the unpushed git history to remove the legacy author email before
+  push; tracked files are already clean.
+- Merge `feature/08-release-qa` into `dev` and fast-forward `main` to `dev`;
+  no push or npm publish unless explicitly requested.
+- Only the Task 08 allowlisted docs were modified.

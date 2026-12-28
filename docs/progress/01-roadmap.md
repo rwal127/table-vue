@@ -45,12 +45,22 @@ Mark `- [x]` after the coordinator reviews, verifies, and merges into `dev`.
       (`tsc --noEmit` and `vue-tsc --noEmit` exit 0), finalized `README.md`,
       `docs/api/00-overview.md`, `docs/qa/01-acceptance.md`; Node `v26.12.0`,
       npm `11.20.0`; clean history rewrite and `main`/`dev` sync complete.
+- [x] **09 — Interactive E2E audit fixes, lint checkers & regression tests** —
+      fixed selected-row highlight and opaque pinned `th`/`td` inline
+      backgrounds (preventing scroll bleed-through), select-checkbox hover
+      contrast above hover overlays, overlay stacking (`isolate` + `z-50`),
+      comma-decimal filter inputs, `useFitToWindow` ancestor bottom insets,
+      narrow header container queries, RU heat legend accessible name, and
+      offline playground icon collections; hardened `eslint.config.js` and
+      added `scripts/check-privacy.mjs` (`lint:privacy`). Verified with 183
+      Vitest tests, 15 Playwright E2E tests, and full `orca browser` visual
+      screenshot pass across light/dark, EN/RU, fullscreen, and `320×600`.
 
 ## Release status
 
 | Target | Version / Branch | State | Notes |
 | --- | --- | --- | --- |
-| Local repo | `main` / `dev` | release ready | All Plan 01 tasks (02–08) complete, verified, and synced on `main` and `dev` with clean open-source history |
+| Local repo | `main` / `dev` | release ready | All Plan 01 tasks (02–09) complete, verified, and synced on `main` and `dev` with clean open-source history |
 | GitHub remote | `git@github.com:rwal127/vue-tables.git` | configured, not pushed | Push only on explicit owner request |
 | npm package | `vue-tables@0.1.0` | tarball verified, not published | `npm pack --dry-run`: 37 files, 100.8 kB packed / 366.3 kB unpacked; no publish |
 

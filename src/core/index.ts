@@ -1,4 +1,4 @@
-// UI-agnostic core barrel: types, pure utilities, and built-in i18n.
+// UI-agnostic core barrel: types, pure utilities, built-in i18n, and composables.
 
 export type {
   TableRowBase,
@@ -43,3 +43,56 @@ export { parseBound, isFilterActive, matchesFilter } from './utils/columnFilter'
 
 export type { TableLocale, TableMessages } from './i18n/messages'
 export { enMessages, ruMessages, formatMessage } from './i18n/messages'
+
+export type {
+  UseTableLayoutOptions,
+  UseTableLayoutReturn,
+} from './composables/useTableLayout'
+export { useTableLayout } from './composables/useTableLayout'
+
+export type {
+  ColumnDragOptions,
+  ColumnDragReturn,
+} from './composables/useColumnDrag'
+export { useColumnDrag } from './composables/useColumnDrag'
+
+export type {
+  ColumnResizeOptions,
+  ColumnResizeReturn,
+} from './composables/useColumnResize'
+export { useColumnResize } from './composables/useColumnResize'
+
+export type {
+  ColumnFilterSource,
+  UseColumnFiltersOptions,
+  UseColumnFiltersReturn,
+} from './composables/useColumnFilters'
+export { useColumnFilters } from './composables/useColumnFilters'
+
+export type { ScrollCues, UseScrollCuesOptions, UseScrollCuesReturn } from './composables/useScrollCues'
+export { useScrollCues } from './composables/useScrollCues'
+
+export type {
+  UseFitToWindowOptions,
+  UseFitToWindowReturn,
+} from './composables/useFitToWindow'
+export { MIN_FIT_HEIGHT, useFitToWindow } from './composables/useFitToWindow'
+
+export type {
+  UseCrosshairHoverOptions,
+  UseCrosshairHoverReturn,
+} from './composables/useCrosshairHover'
+export { useCrosshairHover } from './composables/useCrosshairHover'
+
+export type { TableI18nOptions, TableI18nContext } from './composables/useTableI18n'
+export {
+  TABLE_I18N_KEY,
+  provideTableI18n,
+  useTableI18n,
+} from './composables/useTableI18n'
+
+export type {
+  UseDataTableOptions,
+  UseDataTableReturn,
+} from './composables/useDataTable'
+export { useDataTable } from './composables/useDataTable'

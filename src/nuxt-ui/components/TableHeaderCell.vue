@@ -30,7 +30,6 @@ export interface TableHeaderCellProps {
 </script>
 
 <script setup lang="ts">
-/* global DragEvent, Event, MouseEvent, PointerEvent */
 import UButton from '@nuxt/ui/components/Button.vue'
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue'
 import UIcon from '@nuxt/ui/components/Icon.vue'
@@ -77,7 +76,7 @@ const { t } = useTableI18n()
 const movable = computed(() => props.pinned === false)
 
 const headerClass = computed(() => [
-  'group/header relative flex items-center gap-1 rounded px-1 py-1 select-none',
+  'group/header @container/header relative flex items-center gap-1 rounded px-1 py-1 select-none',
   props.fixed ? 'min-w-0 [contain:inline-size]' : '',
   // Heat columns centre their header over the cells; the rest read from the
   // start, like their values.
@@ -249,6 +248,7 @@ function onMenuCloseAutoFocus(event: Event): void {
       <span
         v-if="movable"
         class="inline-flex shrink-0 text-dimmed opacity-50 transition-opacity group-hover/header:opacity-100"
+        :class="fixed ? '@max-[7rem]/header:hidden' : ''"
         :title="t('dragHint')"
       >
         <UIcon
@@ -272,13 +272,20 @@ function onMenuCloseAutoFocus(event: Event): void {
         <UIcon
           v-if="column.icon"
           :name="column.icon"
-          :class="['size-4 shrink-0', column.color ? '' : 'text-muted']"
+          :class="[
+            'size-4 shrink-0',
+            column.color ? '' : 'text-muted',
+            fixed ? '@max-[7rem]/header:hidden' : '',
+          ]"
           :style="column.color ? { color: column.color } : undefined"
           :title="column.iconTitle || undefined"
           :aria-label="column.iconTitle || undefined"
           :aria-hidden="column.iconTitle ? undefined : 'true'"
         />
-        <span :class="labelTextClass">{{ column.label }}</span>
+        <span
+          :class="labelTextClass"
+          :title="fixed ? column.label : undefined"
+        >{{ column.label }}</span>
         <UIcon
           v-if="filtered"
           name="i-heroicons-funnel"
@@ -304,7 +311,7 @@ function onMenuCloseAutoFocus(event: Event): void {
         :delay-duration="150"
         :content="{ side: 'top', sideOffset: 6 }"
         :ui="{
-          content: 'h-auto max-w-72 items-start py-1.5',
+          content: 'z-50 h-auto max-w-72 items-start py-1.5',
           text: 'overflow-visible whitespace-normal leading-snug',
         }"
       >
@@ -326,6 +333,7 @@ function onMenuCloseAutoFocus(event: Event): void {
       <UDropdownMenu
         :items="menuItems"
         :content="{ align: 'start', onCloseAutoFocus: onMenuCloseAutoFocus }"
+        :ui="{ content: 'z-50' }"
       >
         <UButton
           size="xs"
@@ -356,9 +364,8 @@ function onMenuCloseAutoFocus(event: Event): void {
          grabbing it never starts moving the column. -->
     <div
       :class="handleClass"
-      role="separator"
-      aria-orientation="vertical"
-      :aria-label="t('resizeHint')"
+      data-resize-handle=""
+      aria-hidden="true"
       :title="t('resizeHint')"
       @pointerdown="onResizeStart"
       @dblclick="emit('fitWidth')"

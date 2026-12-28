@@ -19,7 +19,6 @@ export interface TableToolbarProps {
 </script>
 
 <script setup lang="ts">
-/* global Event */
 import UButton from '@nuxt/ui/components/Button.vue'
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue'
 import UTooltip from '@nuxt/ui/components/Tooltip.vue'
@@ -43,6 +42,13 @@ const props = withDefaults(defineProps<TableToolbarProps>(), {
   labels: undefined,
 })
 
+const emit = defineEmits<{
+  toggleTotal: [shown: boolean]
+  toggleColumn: [id: string, shown: boolean]
+  showAll: []
+  resetLayout: []
+}>()
+
 const fullscreen = defineModel<boolean>('fullscreen', { default: false })
 const filters = defineModel<ColumnFilter[]>('filters', { required: true })
 const openFilterId = defineModel<string | null>('openFilterId', { required: true })
@@ -50,13 +56,6 @@ const heatEnabled = defineModel<boolean>('heatEnabled', { required: true })
 const hiddenTones = defineModel<ReadonlySet<number>>('hiddenTones', {
   required: true,
 })
-
-const emit = defineEmits<{
-  toggleTotal: [shown: boolean]
-  toggleColumn: [id: string, shown: boolean]
-  showAll: []
-  resetLayout: []
-}>()
 
 const { t } = useTableI18n()
 
@@ -125,6 +124,7 @@ const layoutMenu = computed<DropdownMenuItem[][]>(() => {
       <UDropdownMenu
         :items="layoutMenu"
         :content="{ align: 'start' }"
+        :ui="{ content: 'z-50' }"
       >
         <UButton
           size="xs"
@@ -137,7 +137,10 @@ const layoutMenu = computed<DropdownMenuItem[][]>(() => {
 
       <slot name="toolbar" />
 
-      <UTooltip :text="fullscreenLabel">
+      <UTooltip
+        :text="fullscreenLabel"
+        :ui="{ content: 'z-50' }"
+      >
         <UButton
           size="xs"
           color="neutral"

@@ -86,6 +86,7 @@ function summary(filter: ColumnFilter): string {
     :key="filter.id"
     :open="openId === filter.id"
     :content="{ align: 'start', sideOffset: 6 }"
+    :ui="{ content: 'z-50' }"
     @update:open="(open: boolean) => setOpen(filter.id, open)"
   >
     <UButton
@@ -120,7 +121,9 @@ function summary(filter: ColumnFilter): string {
           <UInput
             :model-value="filter.min"
             size="sm"
-            type="number"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
             autofocus
             class="w-full"
             :placeholder="t('filterFrom')"
@@ -132,7 +135,9 @@ function summary(filter: ColumnFilter): string {
           <UInput
             :model-value="filter.max"
             size="sm"
-            type="number"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
             class="w-full"
             :placeholder="t('filterTo')"
             @update:model-value="

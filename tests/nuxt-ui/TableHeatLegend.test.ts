@@ -1,6 +1,6 @@
 /* eslint-disable vue/one-component-per-file */
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { provideTableI18n } from '../../src/core'
 import TableHeatLegend from '../../src/nuxt-ui/components/TableHeatLegend.vue'
@@ -104,6 +104,30 @@ describe('TableHeatLegend', () => {
     }
     await swatches[0]?.trigger('click')
     expect(wrapper.emitted('update:hidden')).toBeUndefined()
+  })
+
+  it('updates the switch accessible name when the locale changes', async () => {
+    const locale = ref<'en' | 'ru'>('en')
+    const Provider = defineComponent({
+      name: 'LocaleSwitchProvider',
+      setup() {
+        provideTableI18n({ locale })
+        return () =>
+          h(TableHeatLegend, { enabled: true, hidden: new Set<number>() })
+      },
+    })
+    const wrapper = mount(Provider)
+
+    expect(wrapper.find('[role="switch"]').attributes('aria-label')).toBe(
+      'Heat map',
+    )
+
+    locale.value = 'ru'
+    await nextTick()
+
+    expect(wrapper.find('[role="switch"]').attributes('aria-label')).toBe(
+      'Тепловая карта',
+    )
   })
 
   it('localizes labels through table i18n', () => {

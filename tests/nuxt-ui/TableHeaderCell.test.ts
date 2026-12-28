@@ -199,7 +199,7 @@ describe('TableHeaderCell', () => {
     const wrapper = mountHeader({}, { placeholder: true })
 
     expect(wrapper.find('.skeleton').exists()).toBe(true)
-    expect(wrapper.find('[role="separator"]').exists()).toBe(false)
+    expect(wrapper.find('[data-resize-handle]').exists()).toBe(false)
     expect(wrapper.find('[title="Drag to move the column"]').exists()).toBe(false)
     expect(wrapper.findAll('button')).toHaveLength(0)
   })
@@ -331,13 +331,19 @@ describe('TableHeaderCell', () => {
 
   it('fits the header content when the column width is fixed', () => {
     const text = mountHeader({ fixed: true })
+    expect(text.find('div').classes()).toContain('@container/header')
     expect(text.find('div').classes()).toContain('[contain:inline-size]')
+    const label = text
+      .findAll('span')
+      .find((span) => span.text().trim() === 'Metric')
+    expect(label?.classes()).toContain('truncate')
+    expect(label?.attributes('title')).toBe('Metric')
     expect(
-      text
-        .findAll('span')
-        .find((span) => span.text().trim() === 'Metric')
-        ?.classes(),
-    ).toContain('truncate')
+      text.find('[title="Drag to move the column"]').classes(),
+    ).toContain('@max-[7rem]/header:hidden')
+    expect(
+      text.find('[data-icon="i-lucide-sigma"]').classes(),
+    ).toContain('@max-[7rem]/header:hidden')
 
     const heat = mountHeader({ fixed: true }, { heat: 'share' })
     expect(
@@ -346,6 +352,18 @@ describe('TableHeaderCell', () => {
         .find((span) => span.text().trim() === 'Metric')
         ?.classes(),
     ).toContain('line-clamp-2')
+
+    const unfixed = mountHeader({ fixed: false })
+    const unfixedLabel = unfixed
+      .findAll('span')
+      .find((span) => span.text().trim() === 'Metric')
+    expect(unfixedLabel?.attributes('title')).toBeUndefined()
+    expect(
+      unfixed.find('[title="Drag to move the column"]').classes(),
+    ).not.toContain('@max-[7rem]/header:hidden')
+    expect(
+      unfixed.find('[data-icon="i-lucide-sigma"]').classes(),
+    ).not.toContain('@max-[7rem]/header:hidden')
   })
 
   it('runs column menu actions for sort, filter, pin, fit, heat, and hide', async () => {
@@ -459,10 +477,13 @@ describe('TableHeaderCell', () => {
 
   it('renders a right-edge resize handle with pointer and double-click events', async () => {
     const wrapper = mountHeader({ resizing: true })
-    const handle = wrapper.find('[role="separator"]')
+    const handle = wrapper.find('[data-resize-handle]')
 
-    expect(handle.attributes('aria-orientation')).toBe('vertical')
-    expect(handle.attributes('aria-label')).toBe(enMessages.resizeHint)
+    expect(handle.exists()).toBe(true)
+    expect(handle.attributes('role')).toBeUndefined()
+    expect(handle.attributes('aria-orientation')).toBeUndefined()
+    expect(handle.attributes('aria-label')).toBeUndefined()
+    expect(handle.attributes('aria-hidden')).toBe('true')
     expect(handle.attributes('title')).toBe(enMessages.resizeHint)
     expect(handle.classes().join(' ')).toContain('after:bg-primary')
 
@@ -473,7 +494,7 @@ describe('TableHeaderCell', () => {
     expect(wrapper.emitted('fitWidth')).toHaveLength(1)
 
     const idle = mountHeader({ resizing: false })
-    expect(idle.find('[role="separator"]').classes().join(' ')).toContain(
+    expect(idle.find('[data-resize-handle]').classes().join(' ')).toContain(
       'hover:after:bg-primary/60',
     )
   })

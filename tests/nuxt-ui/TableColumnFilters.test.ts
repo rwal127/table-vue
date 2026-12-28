@@ -214,6 +214,44 @@ describe('TableColumnFilters', () => {
     expect(percentHost.wrapper.find('button').text()).toBe('Ratio: ≥ 10%')
   })
 
+  it('uses locale-safe decimal text inputs for number and percent ranges', async () => {
+    const numberHost = mountStateful(
+      [filter({ id: 'score', kind: 'number' })],
+      'score',
+    )
+    let inputs = numberHost.wrapper.findAll('.popover-content input')
+    expect(inputs).toHaveLength(2)
+    for (const input of inputs) {
+      expect(input.attributes('type')).toBe('text')
+      expect(input.attributes('inputmode')).toBe('decimal')
+      expect(input.attributes('autocomplete')).toBe('off')
+    }
+
+    await inputs[0]?.setValue('45,5')
+    expect(numberHost.child.emitted('update:filters')?.at(-1)).toEqual([
+      [filter({ id: 'score', kind: 'number', min: '45,5' })],
+    ])
+    expect(numberHost.wrapper.find('button').text()).toBe('Score: ≥ 45,5')
+
+    const percentHost = mountStateful(
+      [filter({ id: 'ratio', kind: 'percent' })],
+      'ratio',
+    )
+    inputs = percentHost.wrapper.findAll('.popover-content input')
+    expect(inputs).toHaveLength(2)
+    for (const input of inputs) {
+      expect(input.attributes('type')).toBe('text')
+      expect(input.attributes('inputmode')).toBe('decimal')
+      expect(input.attributes('autocomplete')).toBe('off')
+    }
+
+    await inputs[1]?.setValue('45,5')
+    expect(percentHost.child.emitted('update:filters')?.at(-1)).toEqual([
+      [filter({ id: 'ratio', kind: 'percent', max: '45,5' })],
+    ])
+    expect(percentHost.wrapper.find('button').text()).toBe('Ratio: ≤ 45,5%')
+  })
+
   it('removes a filter from its popover and closes the open chip', async () => {
     const score = filter({ id: 'score', kind: 'number', min: '3' })
     const { wrapper, child, filtersRef, openIdRef } = mountStateful(

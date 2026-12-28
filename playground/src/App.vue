@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global document */
 import UApp from '@nuxt/ui/components/App.vue'
 import UButton from '@nuxt/ui/components/Button.vue'
 import { computed, shallowRef, watchEffect } from 'vue'

@@ -36,7 +36,6 @@ export interface DataTableProps<Row extends TableRowBase = TableRowBase> {
 </script>
 
 <script setup lang="ts" generic="Row extends TableRowBase">
-/* global DragEvent, Element, Event, HTMLElement, HTMLTableElement, MouseEvent, PointerEvent */
 import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
 import USkeleton from '@nuxt/ui/components/Skeleton.vue'
 import UTable from '@nuxt/ui/components/Table.vue'
@@ -101,6 +100,10 @@ const props = withDefaults(defineProps<DataTableProps<Row>>(), {
   messages: undefined,
 })
 
+const emit = defineEmits<{
+  rowClick: [row: Row, event: MouseEvent]
+}>()
+
 const fullscreen = defineModel<boolean>('fullscreen', { default: false })
 const rowSelection = defineModel<Record<string, boolean>>('rowSelection', {
   default: () => ({}),
@@ -108,9 +111,15 @@ const rowSelection = defineModel<Record<string, boolean>>('rowSelection', {
 const sorting = defineModel<TableSortItem[]>('sorting', { default: () => [] })
 const page = defineModel<number>('page', { default: 1 })
 
-const emit = defineEmits<{
-  rowClick: [row: Row, event: MouseEvent]
-}>()
+// Kept in sync locally so back-to-back selections before the parent prop
+// flushes never read a stale model value.
+const localSelection = shallowRef<Record<string, boolean>>({
+  ...rowSelection.value,
+})
+
+watch(rowSelection, (next) => {
+  localSelection.value = { ...next }
+})
 
 const slots = useSlots()
 
@@ -403,25 +412,24 @@ const pageSelectableKeys = computed(() =>
     .map((row) => row.key),
 )
 
-const selectedOnPage = computed(
-  () =>
-    pageSelectableKeys.value.filter(
-      (key) => rowSelection.value[key] === true,
-    ).length,
-)
-
 const allPageSelected = computed(
   () =>
     pageSelectableKeys.value.length > 0 &&
-    selectedOnPage.value === pageSelectableKeys.value.length,
+    pageSelectableKeys.value.every(
+      (key) => localSelection.value[key] === true,
+    ),
 )
 
 const somePageSelected = computed(
-  () => selectedOnPage.value > 0 && !allPageSelected.value,
+  () =>
+    !allPageSelected.value &&
+    pageSelectableKeys.value.some(
+      (key) => localSelection.value[key] === true,
+    ),
 )
 
 function setRowSelected(key: string, selected: boolean): void {
-  const next = { ...rowSelection.value }
+  const next = { ...localSelection.value }
 
   if (selected) {
     next[key] = true
@@ -429,11 +437,12 @@ function setRowSelected(key: string, selected: boolean): void {
     delete next[key]
   }
 
+  localSelection.value = next
   rowSelection.value = next
 }
 
 function toggleAllPageRows(selected: boolean): void {
-  const next = { ...rowSelection.value }
+  const next = { ...localSelection.value }
 
   for (const key of pageSelectableKeys.value) {
     if (selected) {
@@ -443,6 +452,7 @@ function toggleAllPageRows(selected: boolean): void {
     }
   }
 
+  localSelection.value = next
   rowSelection.value = next
 }
 
@@ -677,14 +687,22 @@ function headerClass(base: string, id: string): string {
 
 function cellClass(base: string, id: string, rowId: string): string {
   const pinned = pinSide(id) !== false
+  const selected = localSelection.value[rowId] === true
   const inColumn = hoveredColumnId.value === id
   const inRow = hoveredRowId.value === rowId
+  const pinnedDecoration =
+    'after:pointer-events-none after:absolute after:inset-0 after:locked-stripes-soft after:transition-opacity after:duration-200' +
+    ` ${dragActive.value ? 'after:opacity-100' : 'after:opacity-0'}`
 
   return [
     base,
     pinned
-      ? `bg-default after:pointer-events-none after:absolute after:inset-0 after:locked-stripes-soft after:transition-opacity after:duration-200 ${dragActive.value ? 'after:opacity-100' : 'after:opacity-0'}`
-      : 'relative',
+      ? selected
+        ? `[background-color:color-mix(in_oklab,var(--ui-primary)_10%,var(--ui-bg))] ${pinnedDecoration}`
+        : `bg-default ${pinnedDecoration}`
+      : selected
+        ? 'relative bg-primary/10'
+        : 'relative',
     inColumn && inRow
       ? HOVER_CROSS
       : inColumn || inRow
@@ -787,7 +805,9 @@ const NAME_SKELETONS = ['w-40', 'w-32', 'w-44', 'w-36'] as const
 
 function lineBar(width: string) {
   return h('div', { class: 'flex h-5 items-center' }, [
-    h(USkeleton, { class: ['h-4', width] }),
+    h(USkeleton, {
+      class: ['h-4', width, 'bg-accented/70 dark:bg-elevated'],
+    }),
   ])
 }
 
@@ -808,6 +828,7 @@ function skeletonCell(spec: TableColumnDef<Row>, index: number) {
         class: [
           'h-8 rounded-[3px]',
           sized(spec.id) ? 'w-full' : 'w-full min-w-24',
+          'bg-accented/70 dark:bg-elevated',
         ],
       })
   }
@@ -933,15 +954,25 @@ function buildSelectColumn(): TableColumn<Row> {
         return null
       }
 
-      return h('div', { class: 'flex items-center justify-center px-1' }, [
-        h(UCheckbox, {
-          modelValue: rowSelection.value[row.original.key] === true,
-          'onUpdate:modelValue': (value: unknown) => {
-            setRowSelected(row.original.key, !!value)
+      return h(
+        'div',
+        {
+          class: 'flex items-center justify-center px-1',
+          'data-select-cell': '',
+          onClick: (event: MouseEvent) => {
+            event.stopPropagation()
           },
-          'aria-label': t('selectRow'),
-        }),
-      ])
+        },
+        [
+          h(UCheckbox, {
+            modelValue: localSelection.value[row.original.key] === true,
+            'onUpdate:modelValue': (value: unknown) => {
+              setRowSelected(row.original.key, !!value)
+            },
+            'aria-label': t('selectRow'),
+          }),
+        ],
+      )
     },
     meta: {
       class: {
@@ -1024,7 +1055,9 @@ function handleRowSelect(event: Event, row: TableRow<Row>): void {
   if (
     target !== null &&
     typeof target.closest === 'function' &&
-    target.closest('button, a, input, [role="checkbox"]') !== null
+    target.closest(
+      'button, a, input, [role="checkbox"], [data-select-cell]',
+    ) !== null
   ) {
     return
   }
@@ -1038,7 +1071,7 @@ const tableUi = {
   th: 'h-12 py-0 whitespace-nowrap',
   td: 'py-1 whitespace-nowrap',
   tbody:
-    '[&>tr[data-pinned=top]>td]:sticky [&>tr[data-pinned=top]>td]:top-[var(--vt-header-height,3rem)] [&>tr[data-pinned=top]>td]:z-[2] [&>tr[data-pinned=top]>td]:bg-default [&>tr[data-pinned=top]>td[data-pinned=left]]:z-[3] [&>tr[data-pinned=top]>td[data-pinned=right]]:z-[3]',
+    '[&>tr[data-pinned=top]>td]:sticky [&>tr[data-pinned=top]>td]:top-[var(--vt-header-height,3rem)] [&>tr[data-pinned=top]>td]:z-[2] [&>tr[data-pinned=top]>td]:bg-default [&>tr[data-pinned=top]>td[data-pinned=left]]:z-[3] [&>tr[data-pinned=top]>td[data-pinned=right]]:z-[3] [&>tr[data-pinned=top]>td]:border-b [&>tr[data-pinned=top]>td]:border-accented [&>tr[data-pinned=top]>td]:font-semibold',
 }
 </script>
 
@@ -1100,7 +1133,7 @@ const tableUi = {
 
       <div
         ref="tableBox"
-        class="relative overflow-hidden rounded-lg border border-default"
+        class="relative isolate overflow-hidden rounded-lg border border-default"
         :class="
           resizingId === null
             ? ''
@@ -1123,6 +1156,7 @@ const tableUi = {
           :column-sizing="columnSizing"
           :sorting="sorting"
           :sorting-options="sortingOptions"
+          :row-selection="localSelection"
           :empty="resolvedEmptyText"
           sticky
           :style="tableStyle"

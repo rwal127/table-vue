@@ -35,6 +35,28 @@ function pageScroller(box: HTMLElement | null): HTMLElement | null {
   return null
 }
 
+function documentBottomInset(element: HTMLElement): number {
+  let inset = Number.parseFloat(getComputedStyle(element).marginBottom) || 0
+
+  for (
+    let node = element.parentElement;
+    node !== null;
+    node = node.parentElement
+  ) {
+    const style = getComputedStyle(node)
+
+    inset +=
+      (Number.parseFloat(style.paddingBottom) || 0) +
+      (Number.parseFloat(style.borderBottomWidth) || 0)
+
+    if (node === document.body) {
+      break
+    }
+  }
+
+  return inset
+}
+
 /**
  * The height that keeps a self-scrolling table's own scrollbars in sight: from
  * where `box` starts, with the page scrolled to its top, down to the bottom of
@@ -67,7 +89,7 @@ export function useFitToWindow(options: UseFitToWindowOptions): UseFitToWindowRe
     const bottom = page
       ? page.getBoundingClientRect().bottom -
         (Number.parseFloat(getComputedStyle(page).paddingBottom) || 0)
-      : window.innerHeight
+      : window.innerHeight - documentBottomInset(element)
     // The box's own border, top and bottom.
     const minimum = toValue(options.minHeight ?? MIN_FIT_HEIGHT)
     const next = Math.max(minimum, Math.floor(bottom - top - 2))

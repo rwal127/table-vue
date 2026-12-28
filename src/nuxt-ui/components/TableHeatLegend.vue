@@ -47,6 +47,7 @@ function toneLabel(tone: number): string {
       v-model="enabled"
       size="xs"
       :label="t('heatMap')"
+      :aria-label="t('heatMap')"
       :ui="{ label: 'text-xs font-normal text-muted' }"
       class="me-2"
     />

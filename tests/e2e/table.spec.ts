@@ -248,7 +248,7 @@ test('column resize drag changes width and double-click resets it', async ({
   const initialWidth = initialBounds?.width ?? 0
   expect(initialWidth).toBeGreaterThan(80)
 
-  const handle = regionHeader.locator('[role="separator"]')
+  const handle = regionHeader.locator('[data-resize-handle]')
   const handleBounds = await handle.boundingBox()
   expect(handleBounds).not.toBeNull()
 
@@ -278,7 +278,7 @@ test('column resize drag changes width and double-click resets it', async ({
     .poll(async () => (await header(page, 'Region').boundingBox())?.width ?? 0)
     .toBeGreaterThan(initialWidth + 40)
 
-  await header(page, 'Region').locator('[role="separator"]').dblclick()
+  await header(page, 'Region').locator('[data-resize-handle]').dblclick()
   await expect
     .poll(async () => (await header(page, 'Region').boundingBox())?.width ?? 0)
     .toBeLessThan(resizedWidth - 20)
@@ -371,6 +371,25 @@ test('client column filter narrows rows and recomputes the pinned total', async 
   expect(filteredSum).toBe(1310)
   expect(filteredTotal).toBe(filteredSum)
   expect(filteredTotal).toBeLessThan(initialTotal)
+})
+
+test('comma-decimal percent filter narrows rows properly', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator(`${ANALYTICS} table`)).toBeVisible()
+
+  await openColumnMenu(page, 'Goal completion')
+  await page.getByRole('menuitem', { name: 'Filter' }).click()
+
+  const from = page.getByPlaceholder('from')
+  await expect(from).toBeFocused()
+  await expect(from).toHaveAttribute('type', 'text')
+  await expect(from).toHaveAttribute('inputmode', 'decimal')
+  await from.fill('45,5')
+
+  await expect(
+    page.getByRole('button', { name: 'Goal completion: ≥ 45,5%' }),
+  ).toBeVisible()
+  await expect(dataRows(page)).toHaveCount(10)
 })
 
 test('in-page fullscreen opens with header slots, closes on Escape and restores focus', async ({
@@ -524,6 +543,29 @@ test('server table sorts, paginates, selects rows and shows row clicks', async (
   await demo.getByRole('checkbox', { name: 'Select row' }).nth(1).click()
   await expect(selectionCount).toHaveText('2 selected')
 
+  const selectedRows = demo.locator('tbody tr[data-selected="true"]')
+  await expect(selectedRows).toHaveCount(2)
+  const selectedRow = selectedRows.first()
+  const unselectedRow = demo
+    .locator('tbody tr[data-selected="false"]')
+    .first()
+  const cellBackground = (row: Locator, index: number): Promise<string> =>
+    row
+      .locator('td')
+      .nth(index)
+      .evaluate((element) => getComputedStyle(element).backgroundColor)
+
+  // Pinned select, User, Score plus unpinned Email and Team cells all tint.
+  for (const index of [0, 1, 6, 2, 3]) {
+    const selectedBg = await cellBackground(selectedRow, index)
+    expect(selectedBg).not.toBe(await cellBackground(unselectedRow, index))
+    expect(selectedBg).not.toBe('rgba(0, 0, 0, 0)')
+  }
+
+  await expect(page.getByTestId('row-click-status')).toHaveText(
+    'No row clicked',
+  )
+
   await clearButton.click()
   await expect(selectionCount).toHaveText('0 selected')
   await expect(clearButton).toBeDisabled()
@@ -591,6 +633,103 @@ test('crosshair hover, fit-to-window and scroll cues respond in the browser', as
     .toBe(false)
 })
 
+test('fitted table leaves no vertical document overflow at 1280x840', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/')
+  await expect(page.locator(`${ANALYTICS} table`)).toBeVisible()
+
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      ),
+    )
+    .toBeLessThanOrEqual(0)
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('Columns dropdown paints above the sticky header in normal and fullscreen mode', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator(`${ANALYTICS} table`)).toBeVisible()
+
+  const assertMenuOnTop = async (): Promise<void> => {
+    const menu = page.getByRole('menu')
+    await expect(menu).toBeVisible()
+    const firstItem = menu
+      .locator('[role="menuitemcheckbox"], [role="menuitem"]')
+      .first()
+    const box = await firstItem.boundingBox()
+    expect(box).not.toBeNull()
+
+    if (box === null) {
+      return
+    }
+
+    const top = await page.evaluate(
+      ({ x, y }) => {
+        const element = document.elementFromPoint(x, y)
+        return {
+          inMenu: element?.closest('[role="menu"]') !== null,
+          inTableHeader: element?.closest('thead, th') !== null,
+        }
+      },
+      { x: box.x + 20, y: box.y + 12 },
+    )
+
+    expect(top.inMenu).toBe(true)
+    expect(top.inTableHeader).toBe(false)
+  }
+
+  await page.getByRole('button', { name: 'Columns', exact: true }).click()
+  await assertMenuOnTop()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Full screen' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Exit full screen' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Columns', exact: true }).click()
+  await assertMenuOnTop()
+})
+
+test('playground loads icons offline without requests to api.iconify.design', async ({
+  page,
+}) => {
+  const iconRequests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('api.iconify.design')) {
+      iconRequests.push(request.url())
+    }
+  })
+
+  await page.goto('/')
+  await expect(page.locator(`${ANALYTICS} table`)).toBeVisible()
+  await expect
+    .poll(() => page.locator(`${ANALYTICS} .iconify`).count())
+    .toBeGreaterThan(0)
+
+  await page.getByTestId('tab-server').click()
+  await expect(page.locator(`${SERVER} table`)).toBeVisible()
+  await page.getByTestId('locale-ru').click()
+  await page.getByTestId('locale-en').click()
+  await page.getByTestId('theme-toggle').click()
+  await page.getByTestId('theme-toggle').click()
+  await page.getByTestId('tab-analytics').click()
+  await expect(page.locator(`${ANALYTICS} table`)).toBeVisible()
+  await page.waitForTimeout(300)
+
+  expect(iconRequests).toEqual([])
+})
+
 test('theme toggle switches the dark class and locale switch translates table chrome', async ({
   page,
 }) => {
@@ -613,6 +752,9 @@ test('theme toggle switches the dark class and locale switch translates table ch
   await expect(
     page.locator('[role="group"][aria-label="Тепловая карта"]'),
   ).toBeVisible()
+  await expect(
+    page.getByRole('switch', { name: 'Тепловая карта' }),
+  ).toBeVisible()
 
   await page.getByTestId('locale-en').click()
   await expect(
@@ -621,6 +763,7 @@ test('theme toggle switches the dark class and locale switch translates table ch
   await expect(
     page.locator('[role="group"][aria-label="Heat map"]'),
   ).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Heat map' })).toBeVisible()
 
   await page.getByTestId('theme-toggle').click()
   expect(

@@ -57,6 +57,39 @@ describe('useFitToWindow', () => {
     scope.stop()
   })
 
+  it('subtracts ancestor bottom insets when the document is the scroller', () => {
+    const wrapper = document.createElement('div')
+    wrapper.style.paddingBottom = '8px'
+    wrapper.style.borderBottomWidth = '3px'
+    wrapper.style.borderBottomStyle = 'solid'
+    const box = document.createElement('div')
+    box.style.marginBottom = '12px'
+    wrapper.append(box)
+    document.body.append(wrapper)
+    document.body.style.paddingBottom = '20px'
+    box.getBoundingClientRect = () => rect(100, 300)
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      writable: true,
+      value: 700,
+    })
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      writable: true,
+      value: 0,
+    })
+
+    const scope = effectScope()
+    const { height, fit } = scope.run(() =>
+      useFitToWindow({ box: () => box, above: () => null }),
+    )!
+
+    fit()
+    // bottom = 700 - (12 + 8 + 3 + 20) = 657; floor(657 - 100 - 2) = 555.
+    expect(height.value).toBe(555)
+    scope.stop()
+  })
+
   it('measures against the nearest vertical scroll ancestor and its padding', () => {
     const page = document.createElement('div')
     page.style.overflowY = 'auto'

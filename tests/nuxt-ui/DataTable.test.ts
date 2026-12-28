@@ -4,6 +4,7 @@ import {
   defineComponent,
   h,
   nextTick,
+  ref,
   type DefineComponent,
   type VNode,
 } from 'vue'
@@ -440,6 +441,10 @@ vi.mock('@nuxt/ui/components/Table.vue', () => ({
           string,
           boolean
         >
+        const rowSelection = (props.rowSelection ?? {}) as Record<
+          string,
+          boolean
+        >
         const columnOrder = (props.columnOrder ?? []) as string[]
         const byId = new Map(columns.map((column) => [column.id, column]))
         const leftIds = pinning.left ?? []
@@ -575,6 +580,7 @@ vi.mock('@nuxt/ui/components/Table.vue', () => ({
             {
               'data-slot': 'tr',
               'data-row-key': key,
+              'data-selected': String(rowSelection[key] === true),
               'data-pinned': position === null ? undefined : position,
               class: 'tr',
               onClick: (event: MouseEvent) => {
@@ -846,6 +852,12 @@ describe('DataTable', () => {
     )
     expect(buttonWithText(wrapper, 'Columns').exists()).toBe(true)
     expect(wrapper.find('button[aria-label="Full screen"]').exists()).toBe(true)
+    expect(wrapper.find('div.relative.isolate').classes()).toContain('isolate')
+    expect(
+      (wrapper.findComponent({ name: 'UTable' }).props('ui') as {
+        tbody: string
+      }).tbody,
+    ).toContain('[&>tr[data-pinned=top]>td]:font-semibold')
   })
 
   it('sorts client rows locally through UTable and updates the sorting model', async () => {
@@ -1043,6 +1055,111 @@ describe('DataTable', () => {
     expect(wrapper.emitted('update:rowSelection')?.at(-1)).toEqual([{}])
   })
 
+  it('keeps both selections when two row checkboxes are clicked in the same tick', async () => {
+    const selection = ref<Record<string, boolean>>({})
+    const Host = defineComponent({
+      name: 'SelectionHost',
+      setup() {
+        return () =>
+          h(
+            MountedDataTable,
+            {
+              columns: COLUMNS,
+              rows: ROWS,
+              selectable: true,
+              rowSelection: selection.value,
+              'onUpdate:rowSelection': (
+                next: Record<string, boolean>,
+              ) => {
+                selection.value = { ...next }
+              },
+            },
+            {
+              toolbar: () =>
+                h(
+                  'span',
+                  { 'data-testid': 'selection-count' },
+                  `${Object.values(selection.value).filter(Boolean).length} selected`,
+                ),
+            },
+          )
+      },
+    })
+    const wrapper = mount(Host)
+    wrappers.push(wrapper)
+
+    const checkboxes = wrapper.findAll('input[aria-label="Select row"]')
+    const first = checkboxes[0]?.element as HTMLInputElement
+    const second = checkboxes[1]?.element as HTMLInputElement
+
+    first.checked = true
+    first.dispatchEvent(new Event('change'))
+    second.checked = true
+    second.dispatchEvent(new Event('change'))
+    await nextTick()
+
+    expect(selection.value).toEqual({ r1: true, r2: true })
+    expect(wrapper.find('[data-testid="selection-count"]').text()).toBe(
+      '2 selected',
+    )
+  })
+
+  it('marks selected rows and tints pinned and unpinned cells alike', async () => {
+    const wrapper = mountTable({
+      selectable: true,
+      defaultPinLeft: ['name'],
+      defaultPinRight: ['score'],
+    })
+    const row = wrapper.find('tbody tr[data-row-key="r1"]')
+
+    expect(row.attributes('data-selected')).toBe('false')
+
+    await row.find('input[aria-label="Select row"]').setValue(true)
+    await nextTick()
+
+    const selectedRow = wrapper.find('tbody tr[data-row-key="r1"]')
+    expect(selectedRow.attributes('data-selected')).toBe('true')
+    expect(
+      wrapper.findComponent({ name: 'UTable' }).props('rowSelection'),
+    ).toEqual({ r1: true })
+
+    const tint =
+      '[background-color:color-mix(in_oklab,var(--ui-primary)_10%,var(--ui-bg))]'
+    const selectCell = selectedRow.find('td[data-column-id="__select__"]')
+    const nameCell = selectedRow.find('td[data-column-id="name"]')
+    const scoreCell = selectedRow.find('td[data-column-id="score"]')
+    const groupCell = selectedRow.find('td[data-column-id="group"]')
+
+    for (const cell of [selectCell, nameCell, scoreCell]) {
+      expect(cell.classes()).toContain(tint)
+      expect(cell.classes()).not.toContain('bg-default')
+    }
+
+    expect(groupCell.classes()).toContain('bg-primary/10')
+
+    const unselectedRow = wrapper.find('tbody tr[data-row-key="r2"]')
+    expect(unselectedRow.attributes('data-selected')).toBe('false')
+    expect(
+      unselectedRow.find('td[data-column-id="name"]').classes(),
+    ).toContain('bg-default')
+    expect(
+      unselectedRow.find('td[data-column-id="group"]').classes(),
+    ).not.toContain('bg-primary/10')
+  })
+
+  it('does not emit row-click when selection cell padding is clicked', async () => {
+    const wrapper = mountTable({
+      selectable: true,
+      total: TOTAL,
+    })
+
+    await wrapper
+      .find('tbody tr[data-row-key="r1"] [data-select-cell]')
+      .trigger('click')
+
+    expect(wrapper.emitted('rowClick')).toBeUndefined()
+  })
+
   it('pins, hides, persists, restores, and resets the layout through storage', async () => {
     const { storage, items } = memoryStorage()
     const wrapper = mountTable({
@@ -1213,6 +1330,7 @@ describe('DataTable', () => {
     expect(blankRow).toHaveBeenCalledWith('placeholder:0')
     expect(waiting.findAll('.skeleton')).toHaveLength(15)
     expect(waiting.find('[aria-busy="true"]').exists()).toBe(true)
+    expect(waiting.find('.skeleton').classes()).toContain('bg-accented/70')
     expect(visibleRowKeys(waiting)).toEqual([
       'placeholder:0',
       'placeholder:1',

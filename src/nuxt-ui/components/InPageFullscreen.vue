@@ -6,7 +6,6 @@ export interface InPageFullscreenProps {
 </script>
 
 <script setup lang="ts">
-/* global document, HTMLElement, KeyboardEvent */
 import UButton from '@nuxt/ui/components/Button.vue'
 import UKbd from '@nuxt/ui/components/Kbd.vue'
 import { useEventListener } from '@vueuse/core'

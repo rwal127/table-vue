@@ -1123,15 +1123,36 @@ describe('DataTable', () => {
       wrapper.findComponent({ name: 'UTable' }).props('rowSelection'),
     ).toEqual({ r1: true })
 
-    const tint =
-      '[background-color:color-mix(in_oklab,var(--ui-primary)_10%,var(--ui-bg))]'
+    const tint = 'color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg))'
+    const table = wrapper.findComponent({ name: 'UTable' })
+    const columns = table.props('columns') as MockColumn[]
+    const styleFor = (
+      columnId: string,
+      rowId: string,
+    ): Record<string, unknown> => {
+      const style = columns.find((column) => column.id === columnId)?.meta
+        ?.style?.td
+
+      return typeof style === 'function'
+        ? (style as (context: unknown) => Record<string, unknown>)({
+            column: { id: columnId },
+            row: { id: rowId, index: 0 },
+          })
+        : {}
+    }
     const selectCell = selectedRow.find('td[data-column-id="__select__"]')
     const nameCell = selectedRow.find('td[data-column-id="name"]')
     const scoreCell = selectedRow.find('td[data-column-id="score"]')
     const groupCell = selectedRow.find('td[data-column-id="group"]')
 
+    for (const id of ['__select__', 'name', 'score']) {
+      expect(styleFor(id, 'r1')).toMatchObject({ backgroundColor: tint })
+      expect(styleFor(id, 'r2')).toMatchObject({
+        backgroundColor: 'var(--ui-bg)',
+      })
+    }
+
     for (const cell of [selectCell, nameCell, scoreCell]) {
-      expect(cell.classes()).toContain(tint)
       expect(cell.classes()).not.toContain('bg-default')
     }
 
@@ -1141,7 +1162,7 @@ describe('DataTable', () => {
     expect(unselectedRow.attributes('data-selected')).toBe('false')
     expect(
       unselectedRow.find('td[data-column-id="name"]').classes(),
-    ).toContain('bg-default')
+    ).not.toContain('bg-default')
     expect(
       unselectedRow.find('td[data-column-id="group"]').classes(),
     ).not.toContain('bg-primary/10')

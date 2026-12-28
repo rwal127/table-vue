@@ -697,9 +697,7 @@ function cellClass(base: string, id: string, rowId: string): string {
   return [
     base,
     pinned
-      ? selected
-        ? `[background-color:color-mix(in_oklab,var(--ui-primary)_10%,var(--ui-bg))] ${pinnedDecoration}`
-        : `bg-default ${pinnedDecoration}`
+      ? pinnedDecoration
       : selected
         ? 'relative bg-primary/10'
         : 'relative',
@@ -922,9 +920,24 @@ function columnFor(spec: TableColumnDef<Row>): TableColumn<Row> {
         th: (context: { column: { id: string } }) => ({
           ...headerShift(context.column.id),
           ...widthStyle(context.column.id),
+          ...(pinSide(context.column.id) !== false
+            ? { backgroundColor: 'var(--ui-bg)' }
+            : {}),
         }),
-        td: (context: { column: { id: string } }) =>
-          widthStyle(context.column.id),
+        td: (context: {
+          column: { id: string }
+          row: { id: string }
+        }) => ({
+          ...widthStyle(context.column.id),
+          ...(pinSide(context.column.id) !== false
+            ? {
+                backgroundColor:
+                  localSelection.value[context.row.id] === true
+                    ? 'color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg))'
+                    : 'var(--ui-bg)',
+              }
+            : {}),
+        }),
       },
     },
   }
@@ -981,8 +994,17 @@ function buildSelectColumn(): TableColumn<Row> {
           cellClass('', SELECT_COLUMN_ID, context.row.id),
       },
       style: {
-        th: () => widthStyle(SELECT_COLUMN_ID),
-        td: () => widthStyle(SELECT_COLUMN_ID),
+        th: () => ({
+          ...widthStyle(SELECT_COLUMN_ID),
+          backgroundColor: 'var(--ui-bg)',
+        }),
+        td: (context: { row: { id: string } }) => ({
+          ...widthStyle(SELECT_COLUMN_ID),
+          backgroundColor:
+            localSelection.value[context.row.id] === true
+              ? 'color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg))'
+              : 'var(--ui-bg)',
+        }),
       },
     },
   }

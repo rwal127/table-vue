@@ -77,6 +77,24 @@ function cellStyleAttribute(cell: Locator): Promise<string> {
     .evaluate((element) => element.getAttribute('style') ?? '')
 }
 
+function parseColorAlpha(color: string): number {
+  const slash = color.match(/\/\s*([0-9.]+)\s*\)/)
+
+  if (slash !== null) {
+    return Number(slash[1] ?? 1)
+  }
+
+  const functional = color.match(/^rgba?\((.+)\)$/)
+
+  if (functional !== null) {
+    const parts = (functional[1] ?? '').split(/[,\s]+/).filter(Boolean)
+
+    return parts.length >= 4 ? Number(parts[3]) : 1
+  }
+
+  return 1
+}
+
 async function stableHeight(page: Page, box: Locator): Promise<number> {
   await page.evaluate(
     () =>
@@ -554,13 +572,39 @@ test('server table sorts, paginates, selects rows and shows row clicks', async (
       .locator('td')
       .nth(index)
       .evaluate((element) => getComputedStyle(element).backgroundColor)
+  const headerBackground = (index: number): Promise<string> =>
+    serverHeaders(page)
+      .nth(index)
+      .evaluate((element) => getComputedStyle(element).backgroundColor)
+  const pinnedIndexes = [0, 1, 6]
+  const unpinnedIndexes = [2, 3]
 
   // Pinned select, User, Score plus unpinned Email and Team cells all tint.
-  for (const index of [0, 1, 6, 2, 3]) {
+  for (const index of [...pinnedIndexes, ...unpinnedIndexes]) {
     const selectedBg = await cellBackground(selectedRow, index)
-    expect(selectedBg).not.toBe(await cellBackground(unselectedRow, index))
+    const unselectedBg = await cellBackground(unselectedRow, index)
+    expect(selectedBg).not.toBe(unselectedBg)
     expect(selectedBg).not.toBe('rgba(0, 0, 0, 0)')
   }
+
+  // Pinned selected and unselected cells plus their headers stay opaque.
+  for (const index of pinnedIndexes) {
+    expect(
+      parseColorAlpha(await cellBackground(selectedRow, index)),
+    ).toBeGreaterThanOrEqual(1)
+    expect(
+      parseColorAlpha(await cellBackground(unselectedRow, index)),
+    ).toBeGreaterThanOrEqual(1)
+    expect(parseColorAlpha(await headerBackground(index))).toBeGreaterThanOrEqual(
+      1,
+    )
+  }
+
+  // The selected pinned User cell mixes primary rather than showing plain bg.
+  const selectedUserBg = await cellBackground(selectedRow, 1)
+  expect(selectedUserBg).not.toBe(await cellBackground(unselectedRow, 1))
+  expect(selectedUserBg).not.toBe(await headerBackground(1))
+  expect(parseColorAlpha(selectedUserBg)).toBeGreaterThanOrEqual(1)
 
   await expect(page.getByTestId('row-click-status')).toHaveText(
     'No row clicked',
@@ -663,6 +707,23 @@ test('Columns dropdown paints above the sticky header in normal and fullscreen m
   const assertMenuOnTop = async (): Promise<void> => {
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
+    await expect
+      .poll(() =>
+        menu.evaluate((element) => {
+          const style = getComputedStyle(element)
+          const running = element
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.playState === 'running')
+            .map((animation) => (animation as CSSAnimation).animationName ?? '')
+
+          return {
+            opacity: style.opacity,
+            scaleInRunning: running.some((name) => name.includes('scale-in')),
+          }
+        }),
+      )
+      .toEqual({ opacity: '1', scaleInRunning: false })
+
     const firstItem = menu
       .locator('[role="menuitemcheckbox"], [role="menuitem"]')
       .first()
@@ -698,6 +759,26 @@ test('Columns dropdown paints above the sticky header in normal and fullscreen m
     page.getByRole('button', { name: 'Exit full screen' }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Columns', exact: true }).click()
+  await assertMenuOnTop()
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('button', { name: 'Full screen' }),
+  ).toBeVisible()
+
+  // Server Table in dark mode and Russian with a selected row.
+  await page.getByTestId('tab-server').click()
+  const server = page.locator(SERVER)
+  await expect(server.locator('table')).toBeVisible()
+  await page.getByTestId('theme-toggle').click()
+  await page.getByTestId('locale-ru').click()
+  await server.getByRole('checkbox', { name: 'Выбрать строку' }).first().click()
+  await expect(page.getByTestId('selection-count')).toHaveText('1 selected')
+  await expect(server.locator('tbody tr[data-selected="true"]')).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Колонки', exact: true }).click()
   await assertMenuOnTop()
 })
 

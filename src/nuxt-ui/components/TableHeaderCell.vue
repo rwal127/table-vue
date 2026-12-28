@@ -317,6 +317,7 @@ function onMenuCloseAutoFocus(event: Event): void {
       >
         <span
           class="inline-flex shrink-0 cursor-help rounded-full text-dimmed transition-colors hover:text-default focus-visible:text-default focus-visible:outline-2 focus-visible:outline-primary"
+          :class="fixed ? '@max-[7rem]/header:hidden' : ''"
           tabindex="0"
           role="img"
           :aria-label="descriptionText"

@@ -1006,6 +1006,28 @@ describe('DataTable', () => {
       'group',
       'score',
     ])
+
+    const selectHeader = wrapper.find('th[data-column-id="__select__"]')
+    expect(selectHeader.classes()).toContain('group/select')
+    const selectHeaderWrapper = selectHeader.find('div')
+    expect(selectHeaderWrapper.classes()).toEqual(
+      expect.arrayContaining(['relative', 'z-[1]']),
+    )
+    const selectBodyCell = wrapper.find(
+      'tbody tr[data-row-key="r1"] td[data-column-id="__select__"]',
+    )
+    expect(selectBodyCell.classes()).toContain('group/select')
+    const selectBodyWrapper = selectBodyCell.find('[data-select-cell]')
+    expect(selectBodyWrapper.classes()).toEqual(
+      expect.arrayContaining(['relative', 'z-[1]']),
+    )
+    const checkboxComponents = wrapper.findAllComponents({ name: 'UCheckbox' })
+    expect(checkboxComponents.length).toBeGreaterThan(0)
+    for (const checkbox of checkboxComponents) {
+      const ui = checkbox.props('ui') as { base?: string } | undefined
+      expect(ui?.base).toContain('bg-default')
+      expect(ui?.base).toContain('ring-inverted/')
+    }
     expect(
       (wrapper.findComponent({ name: 'TableToolbar' }).props('columns') as Array<{
         id: string

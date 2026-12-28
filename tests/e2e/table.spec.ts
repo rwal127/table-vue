@@ -95,6 +95,14 @@ function parseColorAlpha(color: string): number {
   return 1
 }
 
+function insetRingColor(boxShadow: string): string | null {
+  const match = boxShadow.match(
+    /((?:rgba?|oklab|oklch|color)\([^)]*\))\s+0px 0px 0px 1px inset/,
+  )
+
+  return match?.[1] ?? null
+}
+
 async function stableHeight(page: Page, box: Locator): Promise<number> {
   await page.evaluate(
     () =>
@@ -626,6 +634,103 @@ test('server table sorts, paginates, selects rows and shows row clicks', async (
   await expect(page.getByTestId('row-click-status')).toHaveText(
     `Last click: ${firstPageFirstName}`,
   )
+})
+
+test('select cell checkbox stays opaque and high-contrast above hover overlay', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByTestId('tab-server').click()
+
+  const demo = page.locator(SERVER)
+  await expect(demo.locator('table')).toBeVisible()
+
+  for (const dark of [false, true]) {
+    if (dark) {
+      await page.getByTestId('theme-toggle').click()
+    }
+
+    const cell = demo.locator('tbody tr td:first-child').first()
+    const selectCell = cell.locator('[data-select-cell]')
+    const checkbox = cell.locator('[role="checkbox"]')
+    await expect(checkbox).toBeVisible()
+    await page.mouse.move(4, 4)
+    await expect
+      .poll(() =>
+        checkbox.evaluate(
+          (element) =>
+            element
+              .getAnimations()
+              .filter((animation) => animation.playState === 'running')
+              .length,
+        ),
+      )
+      .toBe(0)
+
+    const wrapperStyle = await selectCell.evaluate((element) => {
+      const style = getComputedStyle(element)
+
+      return {
+        position: style.position,
+        zIndex: Number(style.zIndex),
+      }
+    })
+    expect(wrapperStyle.position).toBe('relative')
+    expect(wrapperStyle.zIndex).toBeGreaterThanOrEqual(1)
+
+    const backgroundColor = await checkbox.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    )
+    expect(parseColorAlpha(backgroundColor)).toBe(1)
+    expect(backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+
+    const beforeShadow = await checkbox.evaluate(
+      (element) => getComputedStyle(element).boxShadow,
+    )
+    const beforeRing = insetRingColor(beforeShadow)
+    expect(beforeRing).not.toBeNull()
+
+    if (beforeRing === null) {
+      throw new Error('Expected an inset ring on the unchecked checkbox')
+    }
+
+    expect(beforeRing).not.toContain('oklch(0.372')
+
+    const box = await cell.boundingBox()
+    expect(box).not.toBeNull()
+
+    if (box === null) {
+      throw new Error('Expected a measurable select cell')
+    }
+
+    await page.mouse.move(box.x + 3, box.y + 3)
+    await expect
+      .poll(async () => {
+        const shadow = await checkbox.evaluate(
+          (element) => getComputedStyle(element).boxShadow,
+        )
+        const ring = insetRingColor(shadow) ?? ''
+
+        return parseColorAlpha(ring)
+      })
+      .toBeGreaterThan(parseColorAlpha(beforeRing))
+
+    const afterShadow = await checkbox.evaluate(
+      (element) => getComputedStyle(element).boxShadow,
+    )
+    const afterRing = insetRingColor(afterShadow)
+    expect(afterShadow).not.toBe(beforeShadow)
+    expect(afterRing).not.toBeNull()
+
+    if (afterRing === null) {
+      throw new Error('Expected an inset ring after hovering the cell')
+    }
+
+    expect(afterRing).not.toContain('oklch(0.372')
+    expect(parseColorAlpha(afterRing)).toBeGreaterThan(
+      parseColorAlpha(beforeRing),
+    )
+  }
 })
 
 test('crosshair hover, fit-to-window and scroll cues respond in the browser', async ({

@@ -247,6 +247,9 @@ const {
 
 // ── Selection column: always left-pinned first and unmovable ───────────────
 const SELECT_COLUMN_ID = '__select__'
+const SELECT_CHECKBOX_UI = {
+  base: 'bg-default ring-inverted/45 group-hover/select:ring-inverted/80 hover:ring-inverted/80 dark:ring-inverted/50 dark:group-hover/select:ring-inverted/85 dark:hover:ring-inverted/85 transition-shadow',
+}
 const showSelect = computed(() => props.selectable)
 
 const visualIds = computed(() => {
@@ -672,6 +675,7 @@ function headerClass(base: string, id: string): string {
 
   return [
     base,
+    id === SELECT_COLUMN_ID ? 'group/select' : '',
     pinned ? 'bg-default' : 'relative',
     hoveredColumnId.value === id ? HOVER_BAND : '',
     dragActive.value && !pinned
@@ -696,6 +700,7 @@ function cellClass(base: string, id: string, rowId: string): string {
 
   return [
     base,
+    id === SELECT_COLUMN_ID ? 'group/select' : '',
     pinned
       ? pinnedDecoration
       : selected
@@ -949,19 +954,27 @@ function buildSelectColumn(): TableColumn<Row> {
     enableSorting: false,
     enableHiding: false,
     header: () =>
-      h('div', { class: 'flex items-center justify-center px-1 py-1' }, [
-        h(UCheckbox, {
-          modelValue: allPageSelected.value
-            ? true
-            : somePageSelected.value
-              ? 'indeterminate'
-              : false,
-          'onUpdate:modelValue': (value: unknown) => {
-            toggleAllPageRows(!!value)
-          },
-          'aria-label': t('selectAll'),
-        }),
-      ]),
+      h(
+        'div',
+        {
+          class:
+            'relative z-[1] flex items-center justify-center px-1 py-1',
+        },
+        [
+          h(UCheckbox, {
+            modelValue: allPageSelected.value
+              ? true
+              : somePageSelected.value
+                ? 'indeterminate'
+                : false,
+            'onUpdate:modelValue': (value: unknown) => {
+              toggleAllPageRows(!!value)
+            },
+            'aria-label': t('selectAll'),
+            ui: SELECT_CHECKBOX_UI,
+          }),
+        ],
+      ),
     cell: ({ row }) => {
       if (row.original.isTotal === true) {
         return null
@@ -970,7 +983,8 @@ function buildSelectColumn(): TableColumn<Row> {
       return h(
         'div',
         {
-          class: 'flex items-center justify-center px-1',
+          class:
+            'relative z-[1] flex items-center justify-center px-1',
           'data-select-cell': '',
           onClick: (event: MouseEvent) => {
             event.stopPropagation()
@@ -983,6 +997,7 @@ function buildSelectColumn(): TableColumn<Row> {
               setRowSelected(row.original.key, !!value)
             },
             'aria-label': t('selectRow'),
+            ui: SELECT_CHECKBOX_UI,
           }),
         ],
       )

@@ -4,6 +4,7 @@
 
 A full-featured, layered Vue 3 data table library built on TanStack Table v8 and Nuxt UI v4 — with heatmaps, pinned totals, column layout persistence, filters, and in-page fullscreen.
 
+[![npm](https://img.shields.io/npm/v/%40sytrus%2Ftable-vue)](https://www.npmjs.com/package/@sytrus/table-vue)
 [![License](https://img.shields.io/github/license/rwal127/table-vue)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/rwal127/table-vue?style=flat)](https://github.com/rwal127/table-vue/stargazers)
 [![Vue 3](https://img.shields.io/badge/Vue-3.5+-42b883?logo=vue.js&logoColor=white)](https://vuejs.org)
@@ -13,10 +14,10 @@ A full-featured, layered Vue 3 data table library built on TanStack Table v8 and
 </div>
 
 ```bash
-npm install table-vue vue @tanstack/vue-table @vueuse/core @nuxt/ui tailwindcss
+npm install @sytrus/table-vue vue @tanstack/vue-table @vueuse/core @nuxt/ui tailwindcss
 ```
 
-A Vue 3 port inspired by [shadcn-table](https://github.com/anindosarker/shadcn-table), which is itself a port of [material-react-table](https://github.com/KevinVandy/material-react-table) by Kevin Vandy. Split into a UI-agnostic headless core (`table-vue/core`), an optional Nuxt UI v4 adapter (`table-vue/nuxt-ui`), and raw Tailwind CSS v4 tokens (`table-vue/styles.css`).
+A Vue 3 port inspired by [shadcn-table](https://github.com/anindosarker/shadcn-table), which is itself a port of [material-react-table](https://github.com/KevinVandy/material-react-table) by Kevin Vandy. Split into a UI-agnostic headless core (`@sytrus/table-vue/core`), an optional Nuxt UI v4 adapter (`@sytrus/table-vue/nuxt-ui`), and raw Tailwind CSS v4 tokens (`@sytrus/table-vue/styles.css`).
 
 ## Quick start
 
@@ -28,7 +29,7 @@ Full package with the Nuxt UI v4 adapter: the install command at the top of this
 Headless core only (no `@nuxt/ui` or Tailwind CSS required):
 
 ```bash
-npm install table-vue vue @tanstack/vue-table @vueuse/core
+npm install @sytrus/table-vue vue @tanstack/vue-table @vueuse/core
 ```
 
 Install directly from GitHub:
@@ -56,15 +57,15 @@ addCollection(lucide)
 
 ### 1. Styles (Tailwind CSS v4)
 
-Import `table-vue/styles.css` in your main stylesheet. It includes `@source ".";`, so Tailwind CSS v4 scans the adapter classes automatically:
+Import `@sytrus/table-vue/styles.css` in your main stylesheet. It includes `@source ".";`, so Tailwind CSS v4 scans the adapter classes automatically:
 
 ```css
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import "table-vue/styles.css";
+@import "@sytrus/table-vue/styles.css";
 ```
 
-### 2. Nuxt UI v4 adapter (`table-vue/nuxt-ui`)
+### 2. Nuxt UI v4 adapter (`@sytrus/table-vue/nuxt-ui`)
 
 Register Nuxt UI's Vue plugin (Nuxt apps receive it via the module):
 
@@ -85,8 +86,8 @@ import { computed } from 'vue'
 import {
   DataTable,
   useHeatColumns,
-} from 'table-vue/nuxt-ui'
-import type { TableColumnDef } from 'table-vue/core'
+} from '@sytrus/table-vue/nuxt-ui'
+import type { TableColumnDef } from '@sytrus/table-vue/core'
 
 interface MetricRow {
   key: string
@@ -161,8 +162,8 @@ function totalOf(filtered: MetricRow[], base: MetricRow): MetricRow {
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { DataTable } from 'table-vue/nuxt-ui'
-import type { TableSortItem } from 'table-vue/core'
+import { DataTable } from '@sytrus/table-vue/nuxt-ui'
+import type { TableSortItem } from '@sytrus/table-vue/core'
 
 const sorting = shallowRef<TableSortItem[]>([])
 const page = shallowRef(1)
@@ -186,7 +187,7 @@ const rowSelection = shallowRef<Record<string, boolean>>({})
 </template>
 ```
 
-### 4. Headless core (`table-vue/core`)
+### 4. Headless core (`@sytrus/table-vue/core`)
 
 Use the headless engine without `@nuxt/ui`:
 
@@ -195,7 +196,7 @@ import {
   useDataTable,
   provideTableI18n,
   type TableColumnDef,
-} from 'table-vue/core'
+} from '@sytrus/table-vue/core'
 
 provideTableI18n({ locale: 'ru' })
 
@@ -211,10 +212,10 @@ const dt = useDataTable({
 
 | Import | Purpose |
 | --- | --- |
-| `table-vue` | Top-level barrel re-exporting `core` and `nuxt-ui` |
-| `table-vue/core` | UI-agnostic types, pure utilities (`tableLayout`, `heatStep`, `columnFilter`), 11 built-in i18n locales, and composables |
-| `table-vue/nuxt-ui` | Nuxt UI v4 components (`DataTable`, `TableToolbar`, `TableHeaderCell`, `TableColumnFilters`, `TableHeatLegend`, `TablePagination`, `InPageFullscreen`), `heatCell`, and `useHeatColumns` |
-| `table-vue/styles.css` | Raw CSS tokens (`--vt-heat-*` with `--heat-*` aliases), Tailwind v4 `@utility` classes (`locked-stripes`, `locked-stripes-soft`), and `@source "."` |
+| `@sytrus/table-vue` | Top-level barrel re-exporting `core` and `nuxt-ui` |
+| `@sytrus/table-vue/core` | UI-agnostic types, pure utilities (`tableLayout`, `heatStep`, `columnFilter`), 11 built-in i18n locales, and composables |
+| `@sytrus/table-vue/nuxt-ui` | Nuxt UI v4 components (`DataTable`, `TableToolbar`, `TableHeaderCell`, `TableColumnFilters`, `TableHeatLegend`, `TablePagination`, `InPageFullscreen`), `heatCell`, and `useHeatColumns` |
+| `@sytrus/table-vue/styles.css` | Raw CSS tokens (`--vt-heat-*` with `--heat-*` aliases), Tailwind v4 `@utility` classes (`locked-stripes`, `locked-stripes-soft`), and `@source "."` |
 
 ## Features
 

@@ -1,6 +1,6 @@
 # Plan 01 Acceptance Checklist
 
-Verified 2026-12-29 on `main` / `dev` for release `table-vue@0.1.0`.
+Verified 2026-12-29 on `main` / `dev` for release `@sytrus/table-vue@0.1.0`.
 
 ## Environment
 
@@ -9,7 +9,7 @@ Verified 2026-12-29 on `main` / `dev` for release `table-vue@0.1.0`.
 | Node | `v26.12.0` |
 | npm | `11.20.0` |
 | Branch | `main` (synced with `dev`) |
-| Release | `table-vue@0.1.0` |
+| Release | `@sytrus/table-vue@0.1.0` |
 | Browser | Playwright `@playwright/test` 1.66, headless Chromium |
 | Date | 2026-12-29 |
 
@@ -80,8 +80,8 @@ and locale switch translates table chrome`.
       into a temp project outside the repo (`mktemp -d`) with `vue`,
       `@tanstack/vue-table`, `@vueuse/core`, `@nuxt/ui`, `typescript`, and
       `vue-tsc`; `check.ts` imported runtime symbols and types from
-      `table-vue`, `table-vue/core`, and `table-vue/nuxt-ui`;
-      `table-vue/styles.css` resolved to `node_modules/table-vue/dist/styles.css`
+      `@sytrus/table-vue`, `@sytrus/table-vue/core`, and `@sytrus/table-vue/nuxt-ui`;
+      `@sytrus/table-vue/styles.css` resolved to `node_modules/@sytrus/table-vue/dist/styles.css`
       with all tokens and `@utility` rules present; `npx tsc --noEmit` exit 0
       and `npx vue-tsc --noEmit` exit 0 (strict, `skipLibCheck: false`); temp
       directory removed completely. No export defect found, so `package.json`

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`table-vue` is a reusable Vue 3 data table npm package inspired by
+`@sytrus/table-vue` is a reusable Vue 3 data table npm package inspired by
 `shadcn-table`. It gives Vue 3 applications spreadsheet-grade table ergonomics —
 draggable, resizable, pinnable, hideable columns persisted per browser; share
 and rank heatmaps with an interactive legend; client column filters with a
@@ -40,23 +40,23 @@ coupling.
 
 ## Subpath surfaces
 
-1. **`table-vue/core`** — UI-agnostic types, pure utilities (`tableLayout`,
+1. **`@sytrus/table-vue/core`** — UI-agnostic types, pure utilities (`tableLayout`,
    `heatStep`, `columnFilter`), built-in EN/RU i18n messages, and Vue 3
    composables including the headless `useDataTable` orchestrator built on
    `@tanstack/vue-table`. Requires no `@nuxt/ui` installation.
-2. **`table-vue/nuxt-ui`** — Focused Nuxt UI v4 SFC components composed into
+2. **`@sytrus/table-vue/nuxt-ui`** — Focused Nuxt UI v4 SFC components composed into
    `DataTable.vue`, plus `heatCell` and `useHeatColumns` helpers.
-3. **`table-vue/styles.css`** — Raw CSS custom properties (`--vt-heat-*` with
+3. **`@sytrus/table-vue/styles.css`** — Raw CSS custom properties (`--vt-heat-*` with
    `--heat-*` compatibility aliases) and Tailwind v4 `@utility` definitions
    (`locked-stripes`, `locked-stripes-soft`).
-4. **`table-vue`** — Convenience top-level barrel re-exporting public core
+4. **`@sytrus/table-vue`** — Convenience top-level barrel re-exporting public core
    and adapter symbols.
 
 ## Decisions
 
 | # | Decision | Date | Summary |
 | --- | --- | --- | --- |
-| D1 | Package name | 2026-12-28 | Unscoped npm package name `table-vue`. |
+| D1 | Package name | 2026-12-28 | Unscoped npm package name `@sytrus/table-vue`. |
 | D2 | Layered architecture | 2026-12-28 | Single package with subpath exports: UI-agnostic `/core`, Nuxt UI v4 adapter `/nuxt-ui` (`@nuxt/ui` marked optional peer dependency), and `/styles.css`. Keeps a future `/shadcn` (Reka UI) adapter trivial to add. |
 | D3 | Phased scope | 2026-12-28 | Plan 01 delivers the core table feature set (heatmaps, layout persistence, column filters, pinned total, scroll cues, crosshair hover, fullscreen, skeletons, client/server mode, pagination, and selection). Plan 02 adds extra `shadcn-table` features (virtualization, expanding, editing, density, grouping, faceted filters, Reka adapter). |
 | D4 | Distribution | 2026-12-28 | Standard npm package (ESM + `.d.ts` + raw CSS tokens) verified with an internal Vite `playground/` excluded from the published tarball via `"files"`. |
@@ -80,9 +80,9 @@ coupling.
 
 ## Glossary
 
-- **Core** — UI-agnostic layer (`table-vue/core`) holding types, pure layout/
+- **Core** — UI-agnostic layer (`@sytrus/table-vue/core`) holding types, pure layout/
   heatmap/filter utilities, i18n dictionaries, and Vue 3 composables.
-- **Adapter** — UI-framework presentation layer (Plan 01: `table-vue/nuxt-ui`)
+- **Adapter** — UI-framework presentation layer (Plan 01: `@sytrus/table-vue/nuxt-ui`)
   consuming Core.
 - **Share heat column** — Heatmap column colored by a 0–100 percentage split
   into four 25-point steps, flipped for `negative` polarity and grey for

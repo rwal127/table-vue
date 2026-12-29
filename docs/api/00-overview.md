@@ -1,23 +1,23 @@
-# Public API Overview — `table-vue`
+# Public API Overview — `@sytrus/table-vue`
 
-Package: `table-vue` (`0.1.0`, ESM, MIT).
+Package: `@sytrus/table-vue` (`0.1.0`, ESM, MIT).
 
 Status: Verified 2026-12-29 against the packed tarball (`npm pack` into an
 isolated consumer project; `tsc --noEmit` and `vue-tsc --noEmit` passed with
-imports from all three JavaScript subpaths and `table-vue/styles.css`
+imports from all three JavaScript subpaths and `@sytrus/table-vue/styles.css`
 resolved to `dist/styles.css`).
 
 ## Entry points
 
 | Export path | Types | Runtime | Requires |
 | --- | --- | --- | --- |
-| `table-vue` | `dist/index.d.ts` | `dist/index.js` | All peers including optional `@nuxt/ui` |
-| `table-vue/core` | `dist/core/index.d.ts` | `dist/core/index.js` | `vue`, `@tanstack/vue-table`, `@vueuse/core` |
-| `table-vue/nuxt-ui` | `dist/nuxt-ui/index.d.ts` | `dist/nuxt-ui/index.js` | Above plus `@nuxt/ui` v4 |
-| `table-vue/styles.css` | n/a | `dist/styles.css` (raw CSS) | Tailwind CSS 4 for `@utility` rules |
+| `@sytrus/table-vue` | `dist/index.d.ts` | `dist/index.js` | All peers including optional `@nuxt/ui` |
+| `@sytrus/table-vue/core` | `dist/core/index.d.ts` | `dist/core/index.js` | `vue`, `@tanstack/vue-table`, `@vueuse/core` |
+| `@sytrus/table-vue/nuxt-ui` | `dist/nuxt-ui/index.d.ts` | `dist/nuxt-ui/index.js` | Above plus `@nuxt/ui` v4 |
+| `@sytrus/table-vue/styles.css` | n/a | `dist/styles.css` (raw CSS) | Tailwind CSS 4 for `@utility` rules |
 
-The top-level `table-vue` barrel re-exports every symbol from
-`table-vue/core` and `table-vue/nuxt-ui`.
+The top-level `@sytrus/table-vue` barrel re-exports every symbol from
+`@sytrus/table-vue/core` and `@sytrus/table-vue/nuxt-ui`.
 
 ## Peer dependencies
 
@@ -32,7 +32,7 @@ Library build externalizes `vue`, `@tanstack/vue-table`, `@vueuse/core`, and
 every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 `dist/styles.css`.
 
-## `table-vue/core` — types
+## `@sytrus/table-vue/core` — types
 
 | Type | Shape summary |
 | --- | --- |
@@ -77,7 +77,7 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 | `placeholder` | no | Marks a skeleton-only stand-in column |
 | `cell` | no | Custom renderer `(row, TableCellContext) => VNodeChild` |
 
-## `table-vue/core` — constants and pure utilities
+## `@sytrus/table-vue/core` — constants and pure utilities
 
 | Symbol | Contract |
 | --- | --- |
@@ -108,7 +108,7 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 | `enMessages`, `ukMessages`, `ruMessages`, `esMessages`, `deMessages`, `frMessages`, `ptMessages`, `itMessages`, `jaMessages`, `zhMessages`, `koMessages` | Complete `TableMessages` dictionaries with identical key sets |
 | `formatMessage` | Replaces `:name` placeholders; unknown placeholders remain unchanged |
 
-## `table-vue/core` — composables
+## `@sytrus/table-vue/core` — composables
 
 | Composable | Options | Returns |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 `columnHeat(id)`, `setColumnHeat(id, on)`, `setColumnShown(id, shown)`,
 `pin(id, side)`, `showAllColumns()`, and `columnFilters`.
 
-## `table-vue/core` — internationalization contract
+## `@sytrus/table-vue/core` — internationalization contract
 
 - Built-in locales (11): `'en'` (default), `'uk'`, `'ru'`, `'es'`, `'de'`, `'fr'`, `'pt'`, `'it'`, `'ja'`, `'zh'`, and `'ko'`; any other locale value resolves to `'en'`.
 - `TableMessages` keys: columns menu (`columns`, `showAll`, `resetLayout`,
@@ -176,7 +176,7 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 - Placeholders use `:name` syntax; `formatMessage` leaves unknown placeholders
   unchanged.
 
-## `table-vue/nuxt-ui` — exports
+## `@sytrus/table-vue/nuxt-ui` — exports
 
 | Export | Kind | Summary |
 | --- | --- | --- |
@@ -260,7 +260,7 @@ recompute it through `totalOf`. Server mode sets `manualSorting` and
 | `shareColumn` options | `id`, `label`, `polarity`, `count(row)`, `share(row)`, `title(row)`; optional `icon`, `description`, `color`, `iconTitle`, `placeholder`, `sortable` (default `true`). Sets `filter: 'percent'`, `heat: 'share'`, `skeleton: 'tile'`, `filterValue: share ?? 0`, `sortValue: count` |
 | `rankColumn` options | `id`, `label`, `value(row): number \| null`; optional `icon`, `description`, `color`, `iconTitle`, `placeholder`, `sortable` (default `true`). Sets `filter: 'number'`, `heat: 'rank'`, `skeleton: 'tile'`, `filterValue: value`; `null` values render an em dash placeholder cell |
 
-## Styling API (`table-vue/styles.css`)
+## Styling API (`@sytrus/table-vue/styles.css`)
 
 Raw CSS entry; import from a Tailwind CSS v4 stylesheet so the `@utility`
 definitions are expanded by the consumer build.

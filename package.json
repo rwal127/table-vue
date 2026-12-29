@@ -1,9 +1,12 @@
 {
-  "name": "table-vue",
+  "name": "@sytrus/table-vue",
   "version": "0.1.0",
   "description": "Reusable Vue 3 data table components and composables with heatmaps, pinned totals, column layout persistence, filtering, and in-page fullscreen.",
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "rwal127",
   "homepage": "https://lemonight.com/projects/table-vue",
   "repository": {

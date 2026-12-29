@@ -11,10 +11,10 @@ optional **Nuxt UI v4** adapter.
 
 Subpath exports:
 
-- `table-vue` — top-level barrel re-exporting `core` and `nuxt-ui`
-- `table-vue/core` — UI-agnostic types, pure utilities, 11 built-in i18n locales, and composables (no `@nuxt/ui` required)
-- `table-vue/nuxt-ui` — Nuxt UI v4 SFC components (`DataTable`, toolbar, header cell, filters, legend, pagination, fullscreen) plus `heatCell` and `useHeatColumns`
-- `table-vue/styles.css` — raw CSS heat tokens (`--vt-heat-*` with `--heat-*` aliases), Tailwind v4 `@utility` classes (`locked-stripes`, `locked-stripes-soft`), and `@source "."` for automatic class scanning
+- `@sytrus/table-vue` — top-level barrel re-exporting `core` and `nuxt-ui`
+- `@sytrus/table-vue/core` — UI-agnostic types, pure utilities, 11 built-in i18n locales, and composables (no `@nuxt/ui` required)
+- `@sytrus/table-vue/nuxt-ui` — Nuxt UI v4 SFC components (`DataTable`, toolbar, header cell, filters, legend, pagination, fullscreen) plus `heatCell` and `useHeatColumns`
+- `@sytrus/table-vue/styles.css` — raw CSS heat tokens (`--vt-heat-*` with `--heat-*` aliases), Tailwind v4 `@utility` classes (`locked-stripes`, `locked-stripes-soft`), and `@source "."` for automatic class scanning
 
 ## Install
 
@@ -22,10 +22,10 @@ Requirements: Vue `^3.5.0`, `@tanstack/vue-table` `^8.20.0`, `@vueuse/core` `^13
 
 ```bash
 # Full package with Nuxt UI v4 adapter
-npm install table-vue vue @tanstack/vue-table @vueuse/core @nuxt/ui tailwindcss
+npm install @sytrus/table-vue vue @tanstack/vue-table @vueuse/core @nuxt/ui tailwindcss
 
 # Headless core only (no @nuxt/ui required)
-npm install table-vue vue @tanstack/vue-table @vueuse/core
+npm install @sytrus/table-vue vue @tanstack/vue-table @vueuse/core
 ```
 
 GitHub install fallback (before or alongside npm):
@@ -44,12 +44,12 @@ Register both collections with `addCollection()` from `@iconify/vue` before `app
 
 ## Setup
 
-Import `table-vue/styles.css` from your Tailwind CSS v4 stylesheet. The emitted file includes `@source ".";`, so Tailwind scans the adapter bundle automatically without a manual `@source` line:
+Import `@sytrus/table-vue/styles.css` from your Tailwind CSS v4 stylesheet. The emitted file includes `@source ".";`, so Tailwind scans the adapter bundle automatically without a manual `@source` line:
 
 ```css
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import "table-vue/styles.css";
+@import "@sytrus/table-vue/styles.css";
 ```
 
 Register the Nuxt UI Vue plugin in plain Vite apps (Nuxt projects get it via `@nuxt/ui` module):
@@ -72,8 +72,8 @@ import { computed } from 'vue'
 import {
   DataTable,
   useHeatColumns,
-} from 'table-vue/nuxt-ui'
-import type { TableColumnDef } from 'table-vue/core'
+} from '@sytrus/table-vue/nuxt-ui'
+import type { TableColumnDef } from '@sytrus/table-vue/core'
 
 interface MetricRow {
   key: string
@@ -134,8 +134,8 @@ function totalOf(filtered: MetricRow[], base: MetricRow): MetricRow {
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { DataTable } from 'table-vue/nuxt-ui'
-import type { TableSortItem } from 'table-vue/core'
+import { DataTable } from '@sytrus/table-vue/nuxt-ui'
+import type { TableSortItem } from '@sytrus/table-vue/core'
 
 const sorting = shallowRef<TableSortItem[]>([])
 const page = shallowRef(1)
@@ -159,10 +159,10 @@ const rowSelection = shallowRef<Record<string, boolean>>({})
 </template>
 ```
 
-### Headless core only (`table-vue/core`)
+### Headless core only (`@sytrus/table-vue/core`)
 
 ```ts
-import { useDataTable, type TableColumnDef } from 'table-vue/core'
+import { useDataTable, type TableColumnDef } from '@sytrus/table-vue/core'
 
 const dt = useDataTable({
   columns: () => columns,
@@ -179,9 +179,9 @@ const dt = useDataTable({
 - Every row must implement `TableRowBase` with a unique `key: string`. Mark summary rows with `isTotal: true` and pass `totalOf` so client column filters recompute the pinned total row.
 - Pass `layoutKey` to persist column order, pinning, hidden columns, widths, total-row visibility, and heat toggles in `localStorage`. Omit it (or pass `storage: null`) to disable persistence.
 - Set `mode="server"` whenever sorting or pagination happens on a backend; `DataTable` sets `manualSorting` and `manualPagination` so rows are never mutated locally.
-- Customize UI labels globally with `provideTableI18n({ locale, messages })` from `table-vue/core` or per table via `:locale` / `:messages` props. Built-in locales: `en`, `uk`, `ru`, `es`, `de`, `fr`, `pt`, `it`, `ja`, `zh`, `ko` (`TABLE_LOCALES`).
+- Customize UI labels globally with `provideTableI18n({ locale, messages })` from `@sytrus/table-vue/core` or per table via `:locale` / `:messages` props. Built-in locales: `en`, `uk`, `ru`, `es`, `de`, `fr`, `pt`, `it`, `ja`, `zh`, `ko` (`TABLE_LOCALES`).
 - Keep custom numeric/percent filters locale-friendly (`parseBound` handles comma decimals like `45,5`).
-- Do not wrap `table-vue/core` in `@nuxt/ui` — core is strictly UI-agnostic.
+- Do not wrap `@sytrus/table-vue/core` in `@nuxt/ui` — core is strictly UI-agnostic.
 - Never hardcode custom background overrides on pinned cells with translucent classes (`bg-default/75`); `DataTable` sets opaque inline `backgroundColor` on pinned `th`/`td` cells so scrolled content never bleeds through.
 
 ## Reference

@@ -2,3 +2,13 @@
 @import "@nuxt/ui";
 @import "../../src/styles/tokens.css";
 @source "../../src";
+
+.dark {
+  --ui-bg: var(--color-zinc-950);
+  --ui-bg-muted: var(--color-zinc-900);
+  --ui-bg-elevated: var(--color-zinc-900);
+  --ui-bg-accented: var(--color-zinc-800);
+  --ui-border: color-mix(in oklab, #fff 10%, var(--color-zinc-950));
+  --ui-border-muted: var(--color-zinc-800);
+  --ui-border-accented: var(--color-zinc-700);
+}

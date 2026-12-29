@@ -20,6 +20,12 @@ export default defineConfig({
       dts: false,
       colorMode: false,
       router: false,
+      ui: {
+        colors: {
+          neutral: 'zinc',
+          primary: 'amber',
+        },
+      },
     }),
     tailwindcss(),
   ],

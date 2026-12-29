@@ -23,11 +23,11 @@
 }
 
 .dark {
-    --vt-heat-1: color-mix(in oklab, var(--color-red-400) 28%, var(--color-neutral-900));
-    --vt-heat-2: color-mix(in oklab, var(--color-orange-400) 28%, var(--color-neutral-900));
-    --vt-heat-3: color-mix(in oklab, var(--color-yellow-400) 28%, var(--color-neutral-900));
-    --vt-heat-4: color-mix(in oklab, var(--color-green-400) 28%, var(--color-neutral-900));
-    --vt-heat-neutral: color-mix(in oklab, var(--color-neutral-400) 14%, var(--color-neutral-900));
+    --vt-heat-1: color-mix(in oklab, var(--color-red-400) 28%, var(--ui-bg, var(--color-neutral-900)));
+    --vt-heat-2: color-mix(in oklab, var(--color-orange-400) 28%, var(--ui-bg, var(--color-neutral-900)));
+    --vt-heat-3: color-mix(in oklab, var(--color-yellow-400) 28%, var(--ui-bg, var(--color-neutral-900)));
+    --vt-heat-4: color-mix(in oklab, var(--color-green-400) 28%, var(--ui-bg, var(--color-neutral-900)));
+    --vt-heat-neutral: color-mix(in oklab, var(--color-neutral-400) 14%, var(--ui-bg, var(--color-neutral-900)));
     --vt-heat-text: #fff;
 
     --heat-1: var(--vt-heat-1);

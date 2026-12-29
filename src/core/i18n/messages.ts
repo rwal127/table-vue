@@ -1,10 +1,11 @@
 /**
- * Built-in table messages for 10 locales. Dictionaries are flat and share an
+ * Built-in table messages for 11 locales. Dictionaries are flat and share an
  * identical key set; `formatMessage` interpolates `:name` placeholders so
  * consumers need no external i18n library.
  */
 export const TABLE_LOCALES = [
   'en',
+  'uk',
   'ru',
   'es',
   'de',
@@ -121,6 +122,55 @@ export const enMessages: TableMessages = {
   selectAll: 'Select all',
 
   empty: 'No data for this period and these filters.',
+}
+
+export const ukMessages: TableMessages = {
+  columns: 'Колонки',
+  showAll: 'Показати всі',
+  resetLayout: 'Скинути вигляд',
+  totalRow: 'Рядок «Разом»',
+
+  sortAsc: 'Сортувати за зростанням',
+  sortDesc: 'Сортувати за спаданням',
+  filter: 'Фільтр',
+  pinStart: 'Закріпити на початку',
+  pinEnd: 'Закріпити в кінці',
+  unpin: 'Відкріпити',
+  fitWidth: 'Ширина за вмістом',
+  hide: 'Приховати',
+  columnHeat: 'Теплова карта',
+  columnMenu: 'Меню колонки',
+  dragHint: 'Перетягніть, щоб перемістити колонку',
+  resizeHint: 'Потягніть, щоб змінити ширину, подвійний клік — за вмістом',
+  fixed: 'Закріплена',
+
+  filterAny: 'будь-яке',
+  filterContains: 'Містить',
+  filterFrom: 'від',
+  filterTo: 'до',
+  filterRemove: 'Прибрати фільтр',
+  filtersClear: 'Скинути фільтри',
+
+  heatMap: 'Теплова карта',
+  heatWorse: 'Гірше',
+  heatBetter: 'Краще',
+  heatToneTitle: ':better · де більше — гірше: :worse',
+  rankHelp:
+    'Колір порівнює рядок з іншими в колонці: найбільший — зелений, найменший — червоний; порожня клітинка (0) — без кольору.',
+  rankTitle: ':label · :count · більше, ніж у :below з :others інших рядків',
+
+  fullscreen: 'На весь екран',
+  fullscreenExit: 'Згорнути',
+  close: 'Закрити',
+
+  paginationSummary: 'Показано :from–:to з :total',
+  previousPage: 'Попередня сторінка',
+  nextPage: 'Наступна сторінка',
+
+  selectRow: 'Вибрати рядок',
+  selectAll: 'Вибрати всі рядки',
+
+  empty: 'Немає даних за цей період і з цими фільтрами.',
 }
 
 export const ruMessages: TableMessages = {
@@ -565,6 +615,7 @@ export const koMessages: TableMessages = {
 
 export const tableMessages: Readonly<Record<TableLocale, TableMessages>> = {
   en: enMessages,
+  uk: ukMessages,
   ru: ruMessages,
   es: esMessages,
   de: deMessages,

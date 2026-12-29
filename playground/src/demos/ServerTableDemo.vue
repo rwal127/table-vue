@@ -11,6 +11,7 @@ import { mockUsers, type PlaygroundUser } from '../data/mockUsers'
 const PAGE_SIZE = 8
 
 const page = shallowRef(1)
+const fullscreen = defineModel<boolean>('fullscreen', { default: false })
 const sorting = shallowRef<TableSortItem[]>([])
 const rowSelection = shallowRef<Record<string, boolean>>({})
 const lastClicked = shallowRef<PlaygroundUser | null>(null)
@@ -168,6 +169,7 @@ function clearSelection(): void {
     </div>
 
     <DataTable
+      v-model:fullscreen="fullscreen"
       v-model:page="page"
       v-model:sorting="sorting"
       v-model:row-selection="rowSelection"

@@ -212,7 +212,7 @@ const dt = useDataTable({
 | Import | Purpose |
 | --- | --- |
 | `table-vue` | Top-level barrel re-exporting `core` and `nuxt-ui` |
-| `table-vue/core` | UI-agnostic types, pure utilities (`tableLayout`, `heatStep`, `columnFilter`), 10 built-in i18n locales, and composables |
+| `table-vue/core` | UI-agnostic types, pure utilities (`tableLayout`, `heatStep`, `columnFilter`), 11 built-in i18n locales, and composables |
 | `table-vue/nuxt-ui` | Nuxt UI v4 components (`DataTable`, `TableToolbar`, `TableHeaderCell`, `TableColumnFilters`, `TableHeatLegend`, `TablePagination`, `InPageFullscreen`), `heatCell`, and `useHeatColumns` |
 | `table-vue/styles.css` | Raw CSS tokens (`--vt-heat-*` with `--heat-*` aliases), Tailwind v4 `@utility` classes (`locked-stripes`, `locked-stripes-soft`), and `@source "."` |
 
@@ -223,7 +223,7 @@ const dt = useDataTable({
 - **Data & totals:** client sorting, text/number/percent filter chips (including comma decimals like `45,5`), and sticky pinned total rows recomputed via `totalOf`
 - **Server mode & selection:** deferred sorting/pagination (`mode="server"`), left-pinned unmovable selection column with high-contrast hover rings, bulk counter, and `@row-click`
 - **UX & loading:** frozen-pane scroll cues, hue-neutral crosshair hover, opaque pinned cells (zero horizontal scroll bleed-through), window-fitted height, in-page fullscreen with Escape focus restore, and CLS-free loading skeletons
-- **i18n:** zero-dependency built-in dictionaries for 10 languages (`en`, `ru`, `es`, `de`, `fr`, `pt`, `it`, `ja`, `zh`, `ko`) with `provideTableI18n` overrides and `:param` interpolation
+- **i18n:** zero-dependency built-in dictionaries for 11 languages (`en`, `uk`, `ru`, `es`, `de`, `fr`, `pt`, `it`, `ja`, `zh`, `ko`) with `provideTableI18n` overrides and `:param` interpolation
 
 ## AI agents
 

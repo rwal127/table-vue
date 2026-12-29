@@ -46,6 +46,7 @@ export {
   TABLE_LOCALES,
   tableMessages,
   enMessages,
+  ukMessages,
   ruMessages,
   esMessages,
   deMessages,

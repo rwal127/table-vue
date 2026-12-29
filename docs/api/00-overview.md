@@ -52,7 +52,7 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 | `CountRank` | `scale` (0–100), `below` (rows with less), `others` (other rows) |
 | `FilterKind` | `'text'`, `'number'`, or `'percent'` |
 | `ColumnFilter` | `id`, `kind`, `text`, `min`, `max` (bounds as typed) |
-| `TableLocale` | `'en' \| 'ru' \| 'es' \| 'de' \| 'fr' \| 'pt' \| 'it' \| 'ja' \| 'zh' \| 'ko'` |
+| `TableLocale` | `'en' \| 'uk' \| 'ru' \| 'es' \| 'de' \| 'fr' \| 'pt' \| 'it' \| 'ja' \| 'zh' \| 'ko'` |
 | `TableMessages` | Flat message-key record (keys grouped under i18n below) |
 | `TableI18nOptions` | `locale?` and `messages?` accepting values, refs, or getters |
 | `TableI18nContext` | `locale: ComputedRef<TableLocale>`, `messages: ComputedRef<TableMessages>`, `t(key, params?)` |
@@ -104,8 +104,8 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 | `parseBound` | Parses a numeric bound, accepting comma decimals; blank or invalid is `null` |
 | `isFilterActive` | True when a text filter has non-whitespace text or either range bound parses |
 | `matchesFilter` | Case-insensitive substring match for text; inclusive open range for numbers/percentages |
-| `TABLE_LOCALES` / `tableMessages` | Readonly list of the 10 built-in locale codes and map from `TableLocale` to `TableMessages` |
-| `enMessages`, `ruMessages`, `esMessages`, `deMessages`, `frMessages`, `ptMessages`, `itMessages`, `jaMessages`, `zhMessages`, `koMessages` | Complete `TableMessages` dictionaries with identical key sets |
+| `TABLE_LOCALES` / `tableMessages` | Readonly list of the 11 built-in locale codes and map from `TableLocale` to `TableMessages` |
+| `enMessages`, `ukMessages`, `ruMessages`, `esMessages`, `deMessages`, `frMessages`, `ptMessages`, `itMessages`, `jaMessages`, `zhMessages`, `koMessages` | Complete `TableMessages` dictionaries with identical key sets |
 | `formatMessage` | Replaces `:name` placeholders; unknown placeholders remain unchanged |
 
 ## `table-vue/core` — composables
@@ -160,7 +160,7 @@ every `@nuxt/ui` subpath. `src/styles/tokens.css` is copied verbatim to
 
 ## `table-vue/core` — internationalization contract
 
-- Built-in locales (10): `'en'` (default), `'ru'`, `'es'`, `'de'`, `'fr'`, `'pt'`, `'it'`, `'ja'`, `'zh'`, and `'ko'`; any other locale value resolves to `'en'`.
+- Built-in locales (11): `'en'` (default), `'uk'`, `'ru'`, `'es'`, `'de'`, `'fr'`, `'pt'`, `'it'`, `'ja'`, `'zh'`, and `'ko'`; any other locale value resolves to `'en'`.
 - `TableMessages` keys: columns menu (`columns`, `showAll`, `resetLayout`,
   `totalRow`); column menu (`sortAsc`, `sortDesc`, `filter`, `pinStart`,
   `pinEnd`, `unpin`, `fitWidth`, `hide`, `columnHeat`, `columnMenu`,

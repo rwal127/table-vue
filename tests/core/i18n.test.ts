@@ -57,10 +57,10 @@ function placeholders(template: string): string[] {
 }
 
 describe('i18n', () => {
-  it('all 10 built-in locales define the complete identical key set', () => {
+  it('all 11 built-in locales define the complete identical key set', () => {
     const expected = [...EXPECTED_KEYS].sort()
 
-    expect(TABLE_LOCALES).toHaveLength(10)
+    expect(TABLE_LOCALES).toHaveLength(11)
     expect(Object.keys(tableMessages).sort()).toEqual([...TABLE_LOCALES].sort())
 
     for (const locale of TABLE_LOCALES) {
@@ -73,7 +73,7 @@ describe('i18n', () => {
     }
   })
 
-  it('every key has matching placeholders across all 10 locales', () => {
+  it('every key has matching placeholders across all 11 locales', () => {
     for (const locale of TABLE_LOCALES) {
       const dict = tableMessages[locale]
 

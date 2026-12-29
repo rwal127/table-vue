@@ -34,6 +34,7 @@ const browserGlobals = {
   DragEvent: 'readonly',
   FocusEvent: 'readonly',
   CustomEvent: 'readonly',
+  MessageEvent: 'readonly',
   MutationObserver: 'readonly',
   ResizeObserver: 'readonly',
   IntersectionObserver: 'readonly',

@@ -16,6 +16,7 @@ import {
 type LoadMode = 'loaded' | 'initial-skeleton' | 'loading-values'
 
 const mode = shallowRef<LoadMode>('loaded')
+const fullscreen = defineModel<boolean>('fullscreen', { default: false })
 const ready = computed(() => mode.value !== 'initial-skeleton')
 const loading = computed(() => mode.value === 'loading-values')
 
@@ -143,6 +144,7 @@ const totalOf = (rows: AnalyticsRow[]): AnalyticsRow => analyticsTotal(rows)
     </div>
 
     <DataTable
+      v-model:fullscreen="fullscreen"
       :columns="columns"
       :rows="analyticsRows"
       :total="analyticsInitialTotal"

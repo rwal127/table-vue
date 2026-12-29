@@ -3,7 +3,8 @@ import UApp from '@nuxt/ui/components/App.vue'
 import UButton from '@nuxt/ui/components/Button.vue'
 import UDropdownMenu from '@nuxt/ui/components/DropdownMenu.vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
-import { computed, shallowRef, watchEffect } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { computed, shallowRef, watch, watchEffect } from 'vue'
 import {
   TABLE_LOCALES,
   provideTableI18n,
@@ -31,7 +32,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'en',
     short: 'EN',
     native: 'English',
-    tagline: 'Synthetic data · light and dark theme · 10 languages',
+    tagline: 'Synthetic data · light and dark theme · 11 languages',
     analyticsTab: 'Analytics Heatmap',
     serverTab: 'Server Table',
     lightTheme: 'Light theme',
@@ -39,10 +40,21 @@ const LANGUAGES: readonly LanguageMeta[] = [
     languageLabel: 'Language',
   },
   {
+    code: 'uk',
+    short: 'UK',
+    native: 'Українська',
+    tagline: 'Синтетичні дані · світла й темна тема · 11 мов',
+    analyticsTab: 'Теплова карта',
+    serverTab: 'Таблиця сервера',
+    lightTheme: 'Світла тема',
+    darkTheme: 'Темна тема',
+    languageLabel: 'Мова',
+  },
+  {
     code: 'ru',
     short: 'RU',
     native: 'Русский',
-    tagline: 'Синтетические данные · светлая и тёмная тема · 10 языков',
+    tagline: 'Синтетические данные · светлая и тёмная тема · 11 языков',
     analyticsTab: 'Тепловая карта',
     serverTab: 'Таблица сервера',
     lightTheme: 'Светлая тема',
@@ -53,7 +65,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'es',
     short: 'ES',
     native: 'Español',
-    tagline: 'Datos sintéticos · tema claro y oscuro · 10 idiomas',
+    tagline: 'Datos sintéticos · tema claro y oscuro · 11 idiomas',
     analyticsTab: 'Mapa de calor',
     serverTab: 'Tabla de servidor',
     lightTheme: 'Tema claro',
@@ -64,7 +76,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'de',
     short: 'DE',
     native: 'Deutsch',
-    tagline: 'Synthetische Daten · helles und dunkles Design · 10 Sprachen',
+    tagline: 'Synthetische Daten · helles und dunkles Design · 11 Sprachen',
     analyticsTab: 'Heatmap-Analyse',
     serverTab: 'Servertabelle',
     lightTheme: 'Helles Design',
@@ -75,7 +87,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'fr',
     short: 'FR',
     native: 'Français',
-    tagline: 'Données synthétiques · thème clair et sombre · 10 langues',
+    tagline: 'Données synthétiques · thème clair et sombre · 11 langues',
     analyticsTab: 'Carte thermique',
     serverTab: 'Table serveur',
     lightTheme: 'Thème clair',
@@ -86,7 +98,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'pt',
     short: 'PT',
     native: 'Português',
-    tagline: 'Dados sintéticos · tema claro e escuro · 10 idiomas',
+    tagline: 'Dados sintéticos · tema claro e escuro · 11 idiomas',
     analyticsTab: 'Mapa de calor',
     serverTab: 'Tabela do servidor',
     lightTheme: 'Tema claro',
@@ -97,7 +109,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'it',
     short: 'IT',
     native: 'Italiano',
-    tagline: 'Dati sintetici · tema chiaro e scuro · 10 lingue',
+    tagline: 'Dati sintetici · tema chiaro e scuro · 11 lingue',
     analyticsTab: 'Mappa di calore',
     serverTab: 'Tabella server',
     lightTheme: 'Tema chiaro',
@@ -108,7 +120,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'ja',
     short: 'JA',
     native: '日本語',
-    tagline: '合成データ · ライト / ダークテーマ · 10言語',
+    tagline: '合成データ · ライト / ダークテーマ · 11言語',
     analyticsTab: 'ヒートマップ分析',
     serverTab: 'サーバーテーブル',
     lightTheme: 'ライトテーマ',
@@ -119,7 +131,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'zh',
     short: 'ZH',
     native: '中文',
-    tagline: '模拟数据 · 浅色 / 深色主题 · 10 种语言',
+    tagline: '模拟数据 · 浅色 / 深色主题 · 11 种语言',
     analyticsTab: '热力图分析',
     serverTab: '服务端表格',
     lightTheme: '浅色主题',
@@ -130,7 +142,7 @@ const LANGUAGES: readonly LanguageMeta[] = [
     code: 'ko',
     short: 'KO',
     native: '한국어',
-    tagline: '합성 데이터 · 라이트 / 다크 테마 · 10개 언어',
+    tagline: '합성 데이터 · 라이트 / 다크 테마 · 11개 언어',
     analyticsTab: '히트맵 분석',
     serverTab: '서버 테이블',
     lightTheme: '라이트 테마',
@@ -167,6 +179,35 @@ watchEffect(() => {
 
 const demo = shallowRef<DemoId>(
   params?.get('demo') === 'server' ? 'server' : 'analytics',
+)
+const fullscreen = shallowRef(false)
+
+watch(demo, () => {
+  fullscreen.value = false
+})
+
+// Notify same-origin embedding pages (such as a showcase iframe) when
+// in-page fullscreen opens or closes so the parent can expand the frame.
+watch(fullscreen, (open) => {
+  if (typeof window !== 'undefined' && window.parent !== window) {
+    window.parent.postMessage(
+      { type: 'table-vue:fullscreen', open },
+      window.location.origin,
+    )
+  }
+})
+
+useEventListener(
+  () => (typeof window === 'undefined' ? null : window),
+  'message',
+  (event: MessageEvent) => {
+    if (
+      event.origin === window.location.origin &&
+      event.data?.type === 'table-vue:exit-fullscreen'
+    ) {
+      fullscreen.value = false
+    }
+  },
 )
 
 const activeLanguage = computed<LanguageMeta>(
@@ -269,8 +310,14 @@ const text = computed(() => ({
       </header>
 
       <main class="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
-        <AnalyticsHeatmapDemo v-if="demo === 'analytics'" />
-        <ServerTableDemo v-else />
+        <AnalyticsHeatmapDemo
+          v-if="demo === 'analytics'"
+          v-model:fullscreen="fullscreen"
+        />
+        <ServerTableDemo
+          v-else
+          v-model:fullscreen="fullscreen"
+        />
       </main>
     </div>
   </UApp>

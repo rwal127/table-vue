@@ -939,12 +939,24 @@ test('theme toggle switches the dark class and language menu translates table ch
     await page.evaluate(() => document.documentElement.classList.contains('dark')),
   ).toBe(true)
 
-  // Verify the language menu offers all 10 built-in languages.
+  // Verify the language menu offers all 11 built-in languages.
   await page.getByTestId('locale-menu').click()
   const menu = page.getByRole('menu')
   await expect(menu).toBeVisible()
-  await expect(menu.getByRole('menuitemcheckbox')).toHaveCount(10)
-  await menu.getByRole('menuitemcheckbox', { name: 'Русский (RU)' }).click()
+  await expect(menu.getByRole('menuitemcheckbox')).toHaveCount(11)
+  await menu.getByRole('menuitemcheckbox', { name: 'Українська (UK)' }).click()
+
+  await expect(
+    page.getByRole('button', { name: 'Колонки', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.locator('[role="group"][aria-label="Теплова карта"]'),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('switch', { name: 'Теплова карта' }),
+  ).toBeVisible()
+
+  await selectLocale(page, 'Русский (RU)')
 
   await expect(
     page.getByRole('button', { name: 'Колонки', exact: true }),

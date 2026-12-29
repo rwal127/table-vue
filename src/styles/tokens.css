@@ -1,5 +1,5 @@
 /*
- * vue-tables heatmap tokens and locked-column utilities.
+ * table-vue heatmap tokens and locked-column utilities.
  *
  * Consume this file from a Tailwind CSS v4 stylesheet so the @utility rules
  * below are evaluated by the consumer's Tailwind build. Faint tints of the

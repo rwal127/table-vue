@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`vue-tables` is a reusable Vue 3 data table npm package inspired by
+`table-vue` is a reusable Vue 3 data table npm package inspired by
 `shadcn-table`. It gives Vue 3 applications spreadsheet-grade table ergonomics —
 draggable, resizable, pinnable, hideable columns persisted per browser; share
 and rank heatmaps with an interactive legend; client column filters with a
@@ -40,23 +40,23 @@ coupling.
 
 ## Subpath surfaces
 
-1. **`vue-tables/core`** — UI-agnostic types, pure utilities (`tableLayout`,
+1. **`table-vue/core`** — UI-agnostic types, pure utilities (`tableLayout`,
    `heatStep`, `columnFilter`), built-in EN/RU i18n messages, and Vue 3
    composables including the headless `useDataTable` orchestrator built on
    `@tanstack/vue-table`. Requires no `@nuxt/ui` installation.
-2. **`vue-tables/nuxt-ui`** — Focused Nuxt UI v4 SFC components composed into
+2. **`table-vue/nuxt-ui`** — Focused Nuxt UI v4 SFC components composed into
    `DataTable.vue`, plus `heatCell` and `useHeatColumns` helpers.
-3. **`vue-tables/styles.css`** — Raw CSS custom properties (`--vt-heat-*` with
+3. **`table-vue/styles.css`** — Raw CSS custom properties (`--vt-heat-*` with
    `--heat-*` compatibility aliases) and Tailwind v4 `@utility` definitions
    (`locked-stripes`, `locked-stripes-soft`).
-4. **`vue-tables`** — Convenience top-level barrel re-exporting public core
+4. **`table-vue`** — Convenience top-level barrel re-exporting public core
    and adapter symbols.
 
 ## Decisions
 
 | # | Decision | Date | Summary |
 | --- | --- | --- | --- |
-| D1 | Package name | 2026-12-28 | Unscoped npm package name `vue-tables`. |
+| D1 | Package name | 2026-12-28 | Unscoped npm package name `table-vue`. |
 | D2 | Layered architecture | 2026-12-28 | Single package with subpath exports: UI-agnostic `/core`, Nuxt UI v4 adapter `/nuxt-ui` (`@nuxt/ui` marked optional peer dependency), and `/styles.css`. Keeps a future `/shadcn` (Reka UI) adapter trivial to add. |
 | D3 | Phased scope | 2026-12-28 | Plan 01 delivers the core table feature set (heatmaps, layout persistence, column filters, pinned total, scroll cues, crosshair hover, fullscreen, skeletons, client/server mode, pagination, and selection). Plan 02 adds extra `shadcn-table` features (virtualization, expanding, editing, density, grouping, faceted filters, Reka adapter). |
 | D4 | Distribution | 2026-12-28 | Standard npm package (ESM + `.d.ts` + raw CSS tokens) verified with an internal Vite `playground/` excluded from the published tarball via `"files"`. |
@@ -64,7 +64,7 @@ coupling.
 | D6 | Built-in i18n | 2026-12-28 | Ships zero-dependency EN and RU dictionaries with `:param` interpolation and Vue `provide`/`inject` overrides (`provideTableI18n`) so consumers do not need an external i18n library. |
 | D7 | CSS token prefix | 2026-12-28 | Defines `--vt-heat-1..4`, `--vt-heat-neutral`, `--vt-heat-text` in `:root` and `.dark`, and aliases `--heat-*` to `var(--vt-heat-*)` for drop-in compatibility. Ships raw CSS so Tailwind v4 expands `@utility` rules in consumer builds. |
 | D8 | Domain neutrality | 2026-12-28 | All code, demos, docs, and tests stay strictly generic and open-source safe with zero private/host-app references. |
-| D9 | Git remote & privacy | 2026-12-28 | Public open-source repository `git@github.com:rwal127/vue-tables.git`; every commit passes a privacy audit before release, and no automatic push occurs unless requested. |
+| D9 | Git remote & privacy | 2026-12-28 | Public open-source repository `git@github.com:rwal127/table-vue.git`; every commit passes a privacy audit before release, and no automatic push occurs unless requested. |
 | D10 | Orchestration model | 2026-12-28 | Antigravity acts as Coordinator (planning, SDD docs, review, verification, merges). OpenCode (`opencode-go/deepseek-v4.1-flash`) acts as Implementor via Orca orchestration across ordered tasks with strict file allowlists. |
 | D11 | Local debug server | 2026-12-28 | Laravel Valet HTTPS proxy `https://vue-tables.test` -> Vite playground `http://127.0.0.1:5179`, visually inspected and verified inside Orca's built-in browser (`orca browser`). |
 
@@ -80,9 +80,9 @@ coupling.
 
 ## Glossary
 
-- **Core** — UI-agnostic layer (`vue-tables/core`) holding types, pure layout/
+- **Core** — UI-agnostic layer (`table-vue/core`) holding types, pure layout/
   heatmap/filter utilities, i18n dictionaries, and Vue 3 composables.
-- **Adapter** — UI-framework presentation layer (Plan 01: `vue-tables/nuxt-ui`)
+- **Adapter** — UI-framework presentation layer (Plan 01: `table-vue/nuxt-ui`)
   consuming Core.
 - **Share heat column** — Heatmap column colored by a 0–100 percentage split
   into four 25-point steps, flipped for `negative` polarity and grey for
@@ -107,10 +107,8 @@ coupling.
 | --- | --- |
 | `docs/overview/00-overview.md` | This file: purpose, architecture, decisions, glossary |
 | [../plans/00-list.md](../plans/00-list.md) | Index of design plans |
-| [../plans/01-vue-tables-core-and-nuxt-ui.md](../plans/01-vue-tables-core-and-nuxt-ui.md) | Active EGM plan (Tasks 02–08, file allowlists) |
+| [../plans/01-table-vue-core-and-nuxt-ui.md](../plans/01-table-vue-core-and-nuxt-ui.md) | Plan 01 (Core + Nuxt UI v4 adapter, file allowlists) |
 | [../plans/02-shadcn-table-advanced-features.md](../plans/02-shadcn-table-advanced-features.md) | Future plan stub (advanced `shadcn-table` parity & Reka adapter) |
-| [../progress/00-agent-prompt.md](../progress/00-agent-prompt.md) | Worker execution guide |
-| [../progress/01-roadmap.md](../progress/01-roadmap.md) | Checklist, release status, spec amendments log |
 | [../api/00-overview.md](../api/00-overview.md) | Public package API contract |
 | [../qa/01-acceptance.md](../qa/01-acceptance.md) | CUJ & packaging acceptance checklist |
 
@@ -118,5 +116,5 @@ coupling.
 
 1. `AGENTS.md` — hard rules and commands.
 2. `docs/overview/00-overview.md` — architecture and decisions.
-3. `docs/plans/01-vue-tables-core-and-nuxt-ui.md` — active design and file allowlists.
-4. `docs/progress/00-agent-prompt.md` and the assigned task brief `docs/progress/NN-*.md`.
+3. `docs/plans/01-table-vue-core-and-nuxt-ui.md` — design and file allowlists.
+4. `docs/api/00-overview.md` — public subpath API contract.

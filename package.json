@@ -1,9 +1,33 @@
 {
-  "name": "vue-tables",
+  "name": "table-vue",
   "version": "0.1.0",
   "description": "Reusable Vue 3 data table components and composables with heatmaps, pinned totals, column layout persistence, filtering, and in-page fullscreen.",
   "type": "module",
   "license": "MIT",
+  "author": "rwal127",
+  "homepage": "https://lemonight.com/projects/table-vue",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rwal127/table-vue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rwal127/table-vue/issues"
+  },
+  "keywords": [
+    "vue",
+    "vue3",
+    "table",
+    "data-table",
+    "tanstack-table",
+    "nuxt-ui",
+    "tailwindcss",
+    "heatmap",
+    "spreadsheet",
+    "shadcn-table"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "files": [
     "dist",
     "README.md",
@@ -33,6 +57,9 @@
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
     "build": "vite build",
+    "build:demo": "vite build --config playground/vite.config.ts",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run quality",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint . && npm run lint:privacy",
     "lint:privacy": "node scripts/check-privacy.mjs",

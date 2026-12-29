@@ -1,4 +1,4 @@
-# Plan 01 — `vue-tables` Core & Nuxt UI v4 Adapter
+# Plan 01 — `table-vue` Core & Nuxt UI v4 Adapter
 
 * **Author and owner:** `rwal127`
 * **Status:** Approved (2026-12-28)
@@ -8,10 +8,10 @@
 
 ## Overview
 
-`vue-tables` provides a reusable Vue 3 table architecture inspired by
+`table-vue` provides a reusable Vue 3 table architecture inspired by
 `anindosarker/shadcn-table` packaged as a clean, layered, domain-neutral npm
-package. Plan 01 covers `vue-tables/core`, `vue-tables/nuxt-ui`,
-`vue-tables/styles.css`, an internal Vite `playground/` demo app, automated
+package. Plan 01 covers `table-vue/core`, `table-vue/nuxt-ui`,
+`table-vue/styles.css`, an internal Vite `playground/` demo app, automated
 unit/component/E2E verification, and packaging checks.
 
 ## Problem Statement
@@ -29,9 +29,9 @@ trees:
 
 ## Goals
 
-1. Publish a clean, unscoped npm package `vue-tables` with explicit subpath
+1. Publish a clean, unscoped npm package `table-vue` with explicit subpath
    exports (`.`, `./core`, `./nuxt-ui`, `./styles.css`).
-2. Keep `vue-tables/core` 100% UI-agnostic (zero `@nuxt/ui` or host-app
+2. Keep `table-vue/core` 100% UI-agnostic (zero `@nuxt/ui` or host-app
    imports) with `@nuxt/ui` declared as an optional peer dependency.
 3. Unify features from both `StatisticsTable` and `ClientsTable` into one
    composable engine and one thin `DataTable` composition shell split into
@@ -57,10 +57,10 @@ trees:
 Summary of decisions confirmed 2026-12-28 (see also
 [overview D1–D10](../overview/00-overview.md#decisions)):
 
-- Package name is `vue-tables` (unscoped).
+- Package name is `table-vue` (unscoped).
 - Layered architecture: `/core` + `/nuxt-ui` + `/styles.css`.
 - Standard npm distribution with local Vite `playground/` (excluded from tarball).
-- Git remote `git@github.com:rwal127/vue-tables.git` with open-source privacy
+- Git remote `git@github.com:rwal127/table-vue.git` with open-source privacy
   audit enforced on every commit.
 - Implementation delegated to OpenCode (`opencode-go/deepseek-v4.1-flash`) via
   Orca orchestration under Antigravity coordination.
@@ -91,10 +91,10 @@ Vitest + `@vue/test-utils` + `happy-dom`, Playwright, ESLint flat config.
 
 | Subpath | Source entry | Built artifacts | Purpose |
 | --- | --- | --- | --- |
-| `vue-tables` | `src/index.ts` | `dist/index.js`, `dist/index.d.ts` | Re-exports core + Nuxt UI adapter |
-| `vue-tables/core` | `src/core/index.ts` | `dist/core/index.js`, `dist/core/index.d.ts` | UI-agnostic types, utils, i18n, composables |
-| `vue-tables/nuxt-ui` | `src/nuxt-ui/index.ts` | `dist/nuxt-ui/index.js`, `dist/nuxt-ui/index.d.ts` | Nuxt UI v4 components and heat helpers |
-| `vue-tables/styles.css` | `src/styles/tokens.css` | `dist/styles.css` | Raw CSS tokens and Tailwind v4 `@utility` classes |
+| `table-vue` | `src/index.ts` | `dist/index.js`, `dist/index.d.ts` | Re-exports core + Nuxt UI adapter |
+| `table-vue/core` | `src/core/index.ts` | `dist/core/index.js`, `dist/core/index.d.ts` | UI-agnostic types, utils, i18n, composables |
+| `table-vue/nuxt-ui` | `src/nuxt-ui/index.ts` | `dist/nuxt-ui/index.js`, `dist/nuxt-ui/index.d.ts` | Nuxt UI v4 components and heat helpers |
+| `table-vue/styles.css` | `src/styles/tokens.css` | `dist/styles.css` | Raw CSS tokens and Tailwind v4 `@utility` classes |
 
 Library build externalizes `vue`, `@tanstack/vue-table`, `@vueuse/core`, and
 `/^@nuxt\/ui(\/.*)?$/`. Raw `src/styles/tokens.css` is copied directly to
@@ -216,7 +216,7 @@ Already specified in `AGENTS.md`, `docs/overview/`, `docs/plans/`, `docs/progres
 
 | Action | File | Purpose |
 | --- | --- | --- |
-| NEW | `package.json` | Package metadata (`vue-tables`), subpath exports, peer & dev dependencies, scripts |
+| NEW | `package.json` | Package metadata (`table-vue`), subpath exports, peer & dev dependencies, scripts |
 | NEW | `package-lock.json` | Locked npm dependencies |
 | NEW | `tsconfig.json` | Strict TypeScript config for `src`, `playground`, `tests` |
 | NEW | `tsconfig.build.json` | Declaration/build TypeScript config scoped to `src` |

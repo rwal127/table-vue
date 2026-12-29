@@ -8,7 +8,7 @@
 
 ## Planned scope
 
-Plan 02 builds on Plan 01's `vue-tables/core` architecture to close the
+Plan 02 builds on Plan 01's `table-vue/core` architecture to close the
 remaining feature gap with `anindosarker/shadcn-table` and add a second UI
 adapter:
 
@@ -19,7 +19,7 @@ adapter:
 | Data | Grouping and aggregation rows, global search, faceted multi-select filters |
 | Editing | Cell, row, modal, and full-table editing modes with validation hooks |
 | Layout | Density toggle (compact / normal / comfortable) |
-| Adapter | Standalone Reka UI / `shadcn-vue` adapter exported as `vue-tables/shadcn` |
+| Adapter | Standalone Reka UI / `shadcn-vue` adapter exported as `table-vue/shadcn` |
 
 ## Prerequisites
 

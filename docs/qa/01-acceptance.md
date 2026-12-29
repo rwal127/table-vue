@@ -1,6 +1,6 @@
 # Plan 01 Acceptance Checklist
 
-Verified 2026-12-29 on `main` / `dev` for release `vue-tables@0.1.0`.
+Verified 2026-12-29 on `main` / `dev` for release `table-vue@0.1.0`.
 
 ## Environment
 
@@ -9,7 +9,7 @@ Verified 2026-12-29 on `main` / `dev` for release `vue-tables@0.1.0`.
 | Node | `v26.12.0` |
 | npm | `11.20.0` |
 | Branch | `main` (synced with `dev`) |
-| Release | `vue-tables@0.1.0` |
+| Release | `table-vue@0.1.0` |
 | Browser | Playwright `@playwright/test` 1.66, headless Chromium |
 | Date | 2026-12-29 |
 
@@ -80,8 +80,8 @@ and locale switch translates table chrome`.
       into a temp project outside the repo (`mktemp -d`) with `vue`,
       `@tanstack/vue-table`, `@vueuse/core`, `@nuxt/ui`, `typescript`, and
       `vue-tsc`; `check.ts` imported runtime symbols and types from
-      `vue-tables`, `vue-tables/core`, and `vue-tables/nuxt-ui`;
-      `vue-tables/styles.css` resolved to `node_modules/vue-tables/dist/styles.css`
+      `table-vue`, `table-vue/core`, and `table-vue/nuxt-ui`;
+      `table-vue/styles.css` resolved to `node_modules/table-vue/dist/styles.css`
       with all tokens and `@utility` rules present; `npx tsc --noEmit` exit 0
       and `npx vue-tsc --noEmit` exit 0 (strict, `skipLibCheck: false`); temp
       directory removed completely. No export defect found, so `package.json`
@@ -92,6 +92,6 @@ and locale switch translates table chrome`.
 - [x] Open-source privacy gate (git history) — unpushed local history was
       rebuilt cleanly and verified with zero matches across all commit diffs
       and messages (`git log --all -p --format="%H %s%n%b" -- ':!package-lock.json'`).
-- [x] `git remote -v` shows `git@github.com:rwal127/vue-tables.git` for fetch and
+- [x] `git remote -v` shows `git@github.com:rwal127/table-vue.git` for fetch and
       push; commits use the configured `rwal127` author identity. No push
       occurred.

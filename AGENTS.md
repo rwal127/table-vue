@@ -1,9 +1,10 @@
-# vue-tables — Agent Instructions
+# table-vue — Agent Instructions
 
-You are an implementation agent for **`vue-tables`**: a reusable Vue 3 data
-table npm package inspired by `shadcn-table`, featuring share/rank heatmaps,
-pinned totals, frozen-pane scroll cues, crosshair hover, window-fitted height,
-in-page fullscreen, and CLS-free loading skeletons.
+You are an implementation agent for **`table-vue`**: a reusable Vue 3 data
+table npm package inspired by `shadcn-table` (and `material-react-table`),
+featuring share/rank heatmaps, pinned totals, frozen-pane scroll cues,
+crosshair hover, window-fitted height, in-page fullscreen, and CLS-free loading
+skeletons.
 
 `CLAUDE.md` is a relative symlink to this file. Edit `AGENTS.md` only and keep
 the symlink.
@@ -27,8 +28,9 @@ the symlink.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the local Vite `playground/` demo app on `http://127.0.0.1:5179` (proxied by Laravel Valet at `https://vue-tables.test`) |
-| `npm run build` | Builds multi-entry ESM bundles, `.d.ts` files, and `dist/styles.css` |
+| `npm run dev` | Starts the local Vite `playground/` demo app on `http://127.0.0.1:5179` (proxied by Laravel Valet at `https://vue-tables.test` / `https://table-vue.test`) |
+| `npm run build` | Builds multi-entry ESM bundles, `.d.ts` files, and `dist/styles.css` (with `@source "."`) |
+| `npm run build:demo` | Builds the standalone static playground demo into `dist-demo/` |
 | `npm run typecheck` | Runs `vue-tsc --noEmit` across library and playground |
 | `npm run lint` | Runs ESLint across source, playground, and tests |
 | `npm test` | Runs Vitest unit and component tests |
@@ -41,16 +43,14 @@ the symlink.
 1. **Read the overview first.** Start with
    [docs/overview/00-overview.md](docs/overview/00-overview.md).
 2. **Read the approved design.** Active plan is listed in
-   [docs/plans/00-list.md](docs/plans/00-list.md) (Plan 01 for Tasks 02–08).
-3. **Read the task brief.** Open the assigned `docs/progress/NN-*.md` brief
-   and obey its matching file allowlist table in Plan 01.
-4. **Check library APIs.** Verify installed package APIs and types in
+   [docs/plans/00-list.md](docs/plans/00-list.md).
+3. **Check library APIs.** Verify installed package APIs and types in
    `node_modules` or official docs before calling them; never guess options.
-5. **Branch.** Work on `feature/NN-{slug}` branched from `dev`.
-6. **Implement.** Code lives in `src/`, `playground/`, and `tests/`, never
+4. **Branch.** Work on `feature/NN-{slug}` branched from `dev`.
+5. **Implement.** Code lives in `src/`, `playground/`, and `tests/`, never
    in `docs/`.
-7. **Verify.** Run all required checks and report exact command results.
-8. **Report.** Stop and report to the coordinator with summary, diff scope,
+6. **Verify.** Run all required checks and report exact command results.
+7. **Report.** Stop and report to the coordinator with summary, diff scope,
    verification output, and any open questions or deviations.
 
 ## Hard rules
@@ -89,6 +89,6 @@ Numbered files (`NN-name.md`), tables over prose, ASCII diagrams, no code.
 | --- | --- |
 | `docs/overview/` | Purpose, architecture, decisions log, non-goals, glossary |
 | `docs/plans/` | Plan index and EGM design plans with task file allowlists |
-| `docs/progress/` | Agent prompt, roadmap checklist, spec amendments log, task briefs |
 | `docs/api/` | Public package subpath API contract |
 | `docs/qa/` | Acceptance checklist and E2E / consumer verification script |
+| `skills/` | Consumer Agent Skill (`skills/table-vue/SKILL.md`) |

@@ -1,4 +1,4 @@
-import { copyFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
@@ -9,12 +9,16 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url))
 
 function copyRawStyles(): Plugin {
   return {
-    name: 'vue-tables:copy-raw-styles',
+    name: 'table-vue:copy-raw-styles',
     apply: 'build',
     closeBundle() {
-      copyFileSync(
+      const tokens = readFileSync(
         resolve(rootDir, 'src/styles/tokens.css'),
+        'utf8',
+      )
+      writeFileSync(
         resolve(rootDir, 'dist/styles.css'),
+        `@source ".";\n\n${tokens}`,
       )
     },
   }
@@ -36,7 +40,7 @@ export default defineConfig({
   build: {
     outDir: resolve(rootDir, 'dist'),
     emptyOutDir: true,
-    sourcemap: true,
+    sourcemap: false,
     minify: false,
     lib: {
       entry: {

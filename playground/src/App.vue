@@ -8,10 +8,18 @@ import ServerTableDemo from './demos/ServerTableDemo.vue'
 
 type DemoId = 'analytics' | 'server'
 
-const locale = shallowRef<TableLocale>('en')
+const params =
+  typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search)
+    : null
+const embed = params?.get('embed') === '1'
+
+const locale = shallowRef<TableLocale>(
+  params?.get('locale') === 'ru' ? 'ru' : 'en',
+)
 provideTableI18n({ locale })
 
-const dark = shallowRef(false)
+const dark = shallowRef(params?.get('theme') === 'dark')
 
 watchEffect(() => {
   if (typeof document === 'undefined') {
@@ -22,7 +30,9 @@ watchEffect(() => {
   document.documentElement.style.colorScheme = dark.value ? 'dark' : 'light'
 })
 
-const demo = shallowRef<DemoId>('analytics')
+const demo = shallowRef<DemoId>(
+  params?.get('demo') === 'server' ? 'server' : 'analytics',
+)
 const isRussian = computed(() => locale.value === 'ru')
 const text = computed(() => ({
   tagline: isRussian.value
@@ -44,10 +54,16 @@ const text = computed(() => ({
   <UApp>
     <div class="min-h-screen bg-default text-default">
       <header class="border-b border-default bg-elevated/40">
-        <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div class="min-w-0">
+        <div
+          class="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 sm:px-6"
+          :class="embed ? 'justify-end py-2' : 'justify-between py-3'"
+        >
+          <div
+            v-if="!embed"
+            class="min-w-0"
+          >
             <h1 class="text-base font-semibold text-highlighted">
-              vue-tables playground
+              table-vue playground
             </h1>
             <p class="text-xs text-muted">
               {{ text.tagline }}

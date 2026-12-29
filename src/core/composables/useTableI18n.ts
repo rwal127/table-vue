@@ -30,7 +30,7 @@ export interface TableI18nContext {
   ) => string
 }
 
-export const TABLE_I18N_KEY: InjectionKey<TableI18nContext> = Symbol('vue-tables:i18n')
+export const TABLE_I18N_KEY: InjectionKey<TableI18nContext> = Symbol('table-vue:i18n')
 
 const BUILT_IN: Record<TableLocale, TableMessages> = {
   en: enMessages,

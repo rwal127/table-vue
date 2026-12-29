@@ -40,6 +40,8 @@ const browserGlobals = {
   DOMRect: 'readonly',
   CSS: 'readonly',
   CSSStyleDeclaration: 'readonly',
+  URL: 'readonly',
+  URLSearchParams: 'readonly',
 }
 
 const nodeGlobals = {
@@ -61,6 +63,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'dist-demo/**',
       'node_modules/**',
       'playwright-report/**',
       'test-results/**',

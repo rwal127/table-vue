@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { enMessages, formatMessage, ruMessages } from '../../src/core'
+import {
+  enMessages,
+  formatMessage,
+  ruMessages,
+  TABLE_LOCALES,
+  tableMessages,
+} from '../../src/core'
 import type { TableMessages } from '../../src/core'
 
 const EXPECTED_KEYS: ReadonlyArray<keyof TableMessages> = [
@@ -51,21 +57,29 @@ function placeholders(template: string): string[] {
 }
 
 describe('i18n', () => {
-  it('en and ru dictionaries define the complete identical key set', () => {
+  it('all 10 built-in locales define the complete identical key set', () => {
     const expected = [...EXPECTED_KEYS].sort()
 
-    expect(Object.keys(enMessages).sort()).toEqual(expected)
-    expect(Object.keys(ruMessages).sort()).toEqual(expected)
+    expect(TABLE_LOCALES).toHaveLength(10)
+    expect(Object.keys(tableMessages).sort()).toEqual([...TABLE_LOCALES].sort())
 
-    for (const key of EXPECTED_KEYS) {
-      expect(enMessages[key].trim()).not.toBe('')
-      expect(ruMessages[key].trim()).not.toBe('')
+    for (const locale of TABLE_LOCALES) {
+      const dict = tableMessages[locale]
+      expect(Object.keys(dict).sort()).toEqual(expected)
+
+      for (const key of EXPECTED_KEYS) {
+        expect(dict[key].trim()).not.toBe('')
+      }
     }
   })
 
-  it('every key has matching placeholders across locales', () => {
-    for (const key of EXPECTED_KEYS) {
-      expect(placeholders(ruMessages[key])).toEqual(placeholders(enMessages[key]))
+  it('every key has matching placeholders across all 10 locales', () => {
+    for (const locale of TABLE_LOCALES) {
+      const dict = tableMessages[locale]
+
+      for (const key of EXPECTED_KEYS) {
+        expect(placeholders(dict[key])).toEqual(placeholders(enMessages[key]))
+      }
     }
   })
 

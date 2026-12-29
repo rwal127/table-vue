@@ -42,7 +42,21 @@ export type { FilterKind, ColumnFilter } from './utils/columnFilter'
 export { parseBound, isFilterActive, matchesFilter } from './utils/columnFilter'
 
 export type { TableLocale, TableMessages } from './i18n/messages'
-export { enMessages, ruMessages, formatMessage } from './i18n/messages'
+export {
+  TABLE_LOCALES,
+  tableMessages,
+  enMessages,
+  ruMessages,
+  esMessages,
+  deMessages,
+  frMessages,
+  ptMessages,
+  itMessages,
+  jaMessages,
+  zhMessages,
+  koMessages,
+  formatMessage,
+} from './i18n/messages'
 
 export type {
   UseTableLayoutOptions,

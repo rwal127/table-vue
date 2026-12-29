@@ -12,7 +12,7 @@ optional **Nuxt UI v4** adapter.
 Subpath exports:
 
 - `table-vue` — top-level barrel re-exporting `core` and `nuxt-ui`
-- `table-vue/core` — UI-agnostic types, pure utilities, EN/RU i18n, and composables (no `@nuxt/ui` required)
+- `table-vue/core` — UI-agnostic types, pure utilities, 10 built-in i18n locales, and composables (no `@nuxt/ui` required)
 - `table-vue/nuxt-ui` — Nuxt UI v4 SFC components (`DataTable`, toolbar, header cell, filters, legend, pagination, fullscreen) plus `heatCell` and `useHeatColumns`
 - `table-vue/styles.css` — raw CSS heat tokens (`--vt-heat-*` with `--heat-*` aliases), Tailwind v4 `@utility` classes (`locked-stripes`, `locked-stripes-soft`), and `@source "."` for automatic class scanning
 
@@ -179,7 +179,7 @@ const dt = useDataTable({
 - Every row must implement `TableRowBase` with a unique `key: string`. Mark summary rows with `isTotal: true` and pass `totalOf` so client column filters recompute the pinned total row.
 - Pass `layoutKey` to persist column order, pinning, hidden columns, widths, total-row visibility, and heat toggles in `localStorage`. Omit it (or pass `storage: null`) to disable persistence.
 - Set `mode="server"` whenever sorting or pagination happens on a backend; `DataTable` sets `manualSorting` and `manualPagination` so rows are never mutated locally.
-- Customize UI labels globally with `provideTableI18n({ locale, messages })` from `table-vue/core` or per table via `:locale` / `:messages` props. Built-in locales are `'en'` and `'ru'`.
+- Customize UI labels globally with `provideTableI18n({ locale, messages })` from `table-vue/core` or per table via `:locale` / `:messages` props. Built-in locales: `en`, `ru`, `es`, `de`, `fr`, `pt`, `it`, `ja`, `zh`, `ko` (`TABLE_LOCALES`).
 - Keep custom numeric/percent filters locale-friendly (`parseBound` handles comma decimals like `45,5`).
 - Do not wrap `table-vue/core` in `@nuxt/ui` — core is strictly UI-agnostic.
 - Never hardcode custom background overrides on pinned cells with translucent classes (`bg-default/75`); `DataTable` sets opaque inline `backgroundColor` on pinned `th`/`td` cells so scrolled content never bleeds through.

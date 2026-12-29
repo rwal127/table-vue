@@ -56,6 +56,14 @@ async function sumColumn(rows: Locator, columnIndex: number): Promise<number> {
   return sum
 }
 
+async function selectLocale(page: Page, label: string): Promise<void> {
+  await page.getByTestId('locale-menu').click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await menu.getByRole('menuitemcheckbox', { name: label }).click()
+  await expect(menu).toHaveCount(0)
+}
+
 async function openColumnMenu(page: Page, label: string): Promise<void> {
   await header(page, label)
     .getByRole('button', { name: 'Column menu' })
@@ -878,7 +886,7 @@ test('Columns dropdown paints above the sticky header in normal and fullscreen m
   const server = page.locator(SERVER)
   await expect(server.locator('table')).toBeVisible()
   await page.getByTestId('theme-toggle').click()
-  await page.getByTestId('locale-ru').click()
+  await selectLocale(page, 'Русский (RU)')
   await server.getByRole('checkbox', { name: 'Выбрать строку' }).first().click()
   await expect(page.getByTestId('selection-count')).toHaveText('1 selected')
   await expect(server.locator('tbody tr[data-selected="true"]')).toHaveCount(1)
@@ -905,8 +913,8 @@ test('playground loads icons offline without requests to api.iconify.design', as
 
   await page.getByTestId('tab-server').click()
   await expect(page.locator(`${SERVER} table`)).toBeVisible()
-  await page.getByTestId('locale-ru').click()
-  await page.getByTestId('locale-en').click()
+  await selectLocale(page, 'Русский (RU)')
+  await selectLocale(page, 'English (EN)')
   await page.getByTestId('theme-toggle').click()
   await page.getByTestId('theme-toggle').click()
   await page.getByTestId('tab-analytics').click()
@@ -916,7 +924,7 @@ test('playground loads icons offline without requests to api.iconify.design', as
   expect(iconRequests).toEqual([])
 })
 
-test('theme toggle switches the dark class and locale switch translates table chrome', async ({
+test('theme toggle switches the dark class and language menu translates table chrome', async ({
   page,
 }) => {
   await page.goto('/')
@@ -931,7 +939,13 @@ test('theme toggle switches the dark class and locale switch translates table ch
     await page.evaluate(() => document.documentElement.classList.contains('dark')),
   ).toBe(true)
 
-  await page.getByTestId('locale-ru').click()
+  // Verify the language menu offers all 10 built-in languages.
+  await page.getByTestId('locale-menu').click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('menuitemcheckbox')).toHaveCount(10)
+  await menu.getByRole('menuitemcheckbox', { name: 'Русский (RU)' }).click()
+
   await expect(
     page.getByRole('button', { name: 'Колонки', exact: true }),
   ).toBeVisible()
@@ -942,7 +956,15 @@ test('theme toggle switches the dark class and locale switch translates table ch
     page.getByRole('switch', { name: 'Тепловая карта' }),
   ).toBeVisible()
 
-  await page.getByTestId('locale-en').click()
+  await selectLocale(page, 'Deutsch (DE)')
+  await expect(
+    page.getByRole('button', { name: 'Spalten', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.locator('[role="group"][aria-label="Heatmap"]'),
+  ).toBeVisible()
+
+  await selectLocale(page, 'English (EN)')
   await expect(
     page.getByRole('button', { name: 'Columns', exact: true }),
   ).toBeVisible()

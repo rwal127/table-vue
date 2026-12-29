@@ -11,7 +11,7 @@ import {
 import {
   enMessages,
   formatMessage,
-  ruMessages,
+  tableMessages,
   type TableLocale,
   type TableMessages,
 } from '../i18n/messages'
@@ -32,22 +32,19 @@ export interface TableI18nContext {
 
 export const TABLE_I18N_KEY: InjectionKey<TableI18nContext> = Symbol('table-vue:i18n')
 
-const BUILT_IN: Record<TableLocale, TableMessages> = {
-  en: enMessages,
-  ru: ruMessages,
-}
-
 const providerOptions = new WeakMap<TableI18nContext, TableI18nOptions>()
 
 function resolveLocale(locale: TableLocale | undefined): TableLocale {
-  return locale === 'ru' ? 'ru' : 'en'
+  return locale !== undefined && Object.hasOwn(tableMessages, locale)
+    ? locale
+    : 'en'
 }
 
 function mergeMessages(
   locale: TableLocale,
   ...overrides: Array<Partial<TableMessages> | undefined>
 ): TableMessages {
-  const base = BUILT_IN[locale] ?? enMessages
+  const base = tableMessages[locale] ?? enMessages
   const merged: TableMessages = { ...base }
   const keys = Object.keys(base) as Array<keyof TableMessages>
 
